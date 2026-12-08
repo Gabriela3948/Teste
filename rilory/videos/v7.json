@@ -37,5 +37,29 @@
    "src": "bank:IMG_7541.MP4",
    "ss": 28
   }
+ ],
+ "cards": [
+  {
+   "take": 0,
+   "until": "áspera",
+   "items": [
+    {
+     "at": "linhas",
+     "src": "stock:v7_linhas.jpg"
+    },
+    {
+     "at": "cicatrizes",
+     "src": "stock:v7_acne.jpg"
+    },
+    {
+     "at": "poro",
+     "src": "stock:v7_poro.jpg"
+    },
+    {
+     "at": "pele",
+     "src": "stock:v7_aspera.jpg"
+    }
+   ]
+  }
  ]
 }

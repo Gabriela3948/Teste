@@ -115,16 +115,27 @@ def main(cfgp):
         ws=takeinfo[b['take']][0]
         s=tl(b['take'],find(ws,b['from'])); en=tl(b['take'],find(ws,b['to'],True),True)+b.get('pad',0.1)
         kind,name=b['src'].split(':',1); ext=os.path.splitext(name)[1].lower()
-        sp={'net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS','vid':'VÍDEOS'}[kind]
+        sp={'stock':'STOCK','net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS','vid':'VÍDEOS'}[kind]
         srcp=os.path.join(RAW,sp,name); isv=ext in ('.mp4','.mov')
         dst=f'b{bi}'+('.mp4' if isv else ext)
         if isv: vproxy(srcp,os.path.join(pub,dst),ss=b.get('ss',0),t=en-s+0.6,audio=False,grade=b.get('grade',"eq=brightness=0.02:contrast=1.04:saturation=1.08"))
         else: shutil.copy(srcp,os.path.join(pub,dst))
         broll.append(dict(startF=round(s*FPS),endF=round(en*FPS),src=f'{vid}/{dst}',video=isv,pos=b.get('pos','50% 50%'),zoom=b.get('zoom',[1.04,1.12])))
+    cards=[]
+    for ci,c in enumerate(cfg.get('cards',[])):  # imagens em cards na parte de baixo, com ela na tela
+        ws=takeinfo[c['take']][0]; items=[]
+        for ii,it in enumerate(c['items']):
+            kind,name=it['src'].split(':',1); dst=f'c{ci}_{ii}'+os.path.splitext(name)[1].lower()
+            shutil.copy(os.path.join(RAW,{'stock':'STOCK','net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS'}[kind],name),os.path.join(pub,dst))
+            items.append(dict(atF=round(tl(c['take'],find(ws,it['at']))*FPS)-2,src=f'{vid}/{dst}'))
+        endF=round((tl(c['take'],find(ws,c['until'],True),True)+c.get('hold',0.25))*FPS)
+        cards.append(dict(startF=items[0]['atF'],endF=endF,items=items,top=c.get('top',1310)))
+        for cap in caps:
+            if items[0]['atF']-10<=cap['startF']<endF: cap['top']=c.get('capTop','62.2%')
     mdst=os.path.join(pub,'music.m4a')
     if not os.path.exists(mdst): run(['ffmpeg','-v','error','-y','-i',os.path.join(MUSIC,cfg['music']),'-af','loudnorm=I=-16:TP=-1.5','-c:a','aac','-b:a','192k',mdst])
     total=round(T*FPS)+cfg.get('tailF',14)
-    out=dict(id=vid,fps=FPS,totalF=total,segs=segs,caps=caps,broll=broll,music=f'{vid}/music.m4a',musicVol=cfg.get('musicVol',0.11),origin=cfg.get('origin','50% 36%'))
+    out=dict(id=vid,fps=FPS,totalF=total,segs=segs,caps=caps,broll=broll,cards=cards,music=f'{vid}/music.m4a',musicVol=cfg.get('musicVol',0.11),origin=cfg.get('origin','50% 36%'))
     os.makedirs(os.path.join(ROOT,'src','data'),exist_ok=True)
     json.dump(out,open(os.path.join(ROOT,'src','data',vid+'.json'),'w'),ensure_ascii=False,indent=1)
     print(vid,'dur',round(total/FPS,1),'segs',len(segs),'caps',len(caps),'broll',len(broll))

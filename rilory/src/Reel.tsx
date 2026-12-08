@@ -43,12 +43,34 @@ const Broll: React.FC<{b: any}> = ({b}) => {
   );
 };
 
+const Cards: React.FC<{c: any}> = ({c}) => {
+  const f = useCurrentFrame(); // relativo a c.startF
+  const n = c.endF - c.startF;
+  const out = interpolate(f, [n - 7, n], [1, 0], clamp);
+  const W = 228, G = 18, total = c.items.length * W + (c.items.length - 1) * G;
+  return (
+    <div style={{position: 'absolute', top: c.top, left: (1080 - total) / 2, display: 'flex', gap: G, opacity: out}}>
+      {c.items.map((it: any, i: number) => {
+        const t = f - (it.atF - c.startF);
+        const p = interpolate(t, [0, 9], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.4))});
+        const o = interpolate(t, [0, 5], [0, 1], clamp);
+        return (
+          <div key={i} style={{width: W, height: W * 1.25, borderRadius: 22, overflow: 'hidden', opacity: o, transform: `translateY(${(1 - p) * 40}px) scale(${0.85 + 0.15 * p})`,
+            boxShadow: '0 10px 30px rgba(60,40,20,.28)', border: '5px solid #fff', boxSizing: 'border-box', backgroundColor: '#fff'}}>
+            <Img src={staticFile(it.src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const Caption: React.FC<{c: any}> = ({c}) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 3], [0, 1], clamp);
   const y = interpolate(f, [0, 5], [8, 0], {...clamp, easing: Easing.out(Easing.cubic)});
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: '70%', display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${y}px)`}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: c.top || '70%', display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${y}px)`}}>
       <div style={{maxWidth: 700, textAlign: 'center', fontFamily: 'TTCommons', fontSize: 50, lineHeight: 1.12, color: '#fff', letterSpacing: 0.2,
         textShadow: '0 2px 12px rgba(0,0,0,.65), 0 0 4px rgba(0,0,0,.6)', textWrap: 'balance' as any}}>{c.text}</div>
     </div>
@@ -83,6 +105,9 @@ export const Reel: React.FC<{d: any}> = ({d}) => {
       ))}
       {d.broll.map((b: any, i: number) => (
         <Sequence key={'b' + i} from={b.startF} durationInFrames={b.endF - b.startF}><Broll b={b} /></Sequence>
+      ))}
+      {(d.cards || []).map((c: any, i: number) => (
+        <Sequence key={'k' + i} from={c.startF} durationInFrames={c.endF - c.startF}><Cards c={c} /></Sequence>
       ))}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 62%, rgba(0,0,0,.16) 100%)'}} />
       {d.caps.map((c: any, i: number) => (
