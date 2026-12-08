@@ -14,12 +14,12 @@ VOICE=("highpass=f=85,afftdn=nr=12:nf=-45,equalizer=f=230:t=q:w=1:g=-2,equalizer
 def run(c): subprocess.run(c,check=True)
 def norm(s): return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode())
 def dur(p): return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p],capture_output=True,text=True).stdout)
-def vproxy(src,dst,ss=None,t=None,audio=True,grade=GRADE):
+def vproxy(src,dst,ss=None,t=None,audio=True,grade=GRADE,cropx=0.5):
     if os.path.exists(dst): return
     c=['ffmpeg','-v','error','-y']
     if ss is not None: c+=['-ss',str(ss)]
     if t is not None: c+=['-t',str(t)]
-    c+=['-i',src,'-vf',f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps={FPS},{grade},format=yuv420p",
+    c+=['-i',src,'-vf',f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:(iw-1080)*{cropx}:(ih-1920)/2,fps={FPS},{grade},format=yuv420p",
         '-c:v','libx264','-preset','veryfast','-crf','16','-g','15']
     c+=(['-af',VOICE,'-c:a','aac','-b:a','192k'] if audio else ['-an'])
     run(c+[dst])
@@ -118,8 +118,8 @@ def main(cfgp):
         sp={'stock':'STOCK','net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS','vid':'VÍDEOS'}[kind]
         srcp=os.path.join(RAW,sp,name); isv=ext in ('.mp4','.mov')
         dst=f'b{bi}'+('.mp4' if isv else ext)
-        if isv: vproxy(srcp,os.path.join(pub,dst),ss=b.get('ss',0),t=en-s+0.6,audio=False,grade=b.get('grade',"eq=brightness=0.02:contrast=1.04:saturation=1.08"))
-        else: shutil.copy(srcp,os.path.join(pub,dst))
+        if isv: vproxy(srcp,os.path.join(pub,dst),ss=b.get('ss',0),t=en-s+0.6,audio=False,grade=b.get('grade',"eq=brightness=0.02:contrast=1.04:saturation=1.08"),cropx=b.get('cropx',0.5))
+        else: raise SystemExit('b-roll em tela cheia deve ser vídeo (fotos só em cards): '+name)
         broll.append(dict(startF=round(s*FPS),endF=round(en*FPS),src=f'{vid}/{dst}',video=isv,pos=b.get('pos','50% 50%'),zoom=b.get('zoom',[1.04,1.12])))
     cards=[]
     for ci,c in enumerate(cfg.get('cards',[])):  # imagens em cards na parte de baixo, com ela na tela

@@ -21,23 +21,6 @@
  ],
  "broll": [
   {
-   "take": 0,
-   "from": "tem uma",
-   "to": "ali",
-   "src": "net:IMG_6728.JPG"
-  },
-  {
-   "take": 1,
-   "from": "o músculo dobra",
-   "to": "inteiro",
-   "src": "net:IMG_6726.JPG",
-   "pos": "50% 25%",
-   "zoom": [
-    1.25,
-    1.4
-   ]
-  },
-  {
    "take": 2,
    "from": "a pele para",
    "to": "suavizando",

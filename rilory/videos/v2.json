@@ -21,13 +21,6 @@
  ],
  "broll": [
   {
-   "take": 0,
-   "from": "alguém olha",
-   "to": "alguma coisa",
-   "src": "net:IMG_6726.JPG",
-   "pos": "50% 30%"
-  },
-  {
    "take": 1,
    "from": "de tanto",
    "to": "ler",

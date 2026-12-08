@@ -24,31 +24,16 @@
    "take": 0,
    "from": "tem sempre",
    "to": "o resto",
-   "src": "net:IMG_6718.JPG"
-  },
-  {
-   "take": 0,
-   "from": "e ela continua",
-   "to": "jeito",
-   "src": "net:IMG_6719.JPG"
-  },
-  {
-   "take": 1,
-   "from": "a gordura localizada",
-   "to": "circulação",
-   "src": "net:IMG_6720.JPG"
+   "src": "stock:v1_pinch.mp4",
+   "ss": 0.8
   },
   {
    "take": 2,
    "from": "vai direto",
-   "to": "região",
-   "src": "net:IMG_6717.JPG"
-  },
-  {
-   "take": 2,
-   "from": "quebra a",
    "to": "de gordura",
-   "src": "net:IMG_6721.JPG"
+   "src": "stock:v1_inject.mp4",
+   "ss": 6,
+   "cropx": 0.544
   }
  ]
 }
