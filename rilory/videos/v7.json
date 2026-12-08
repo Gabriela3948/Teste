@@ -1,0 +1,41 @@
+{
+ "id": "v7",
+ "music": "m1.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 7/IMG_3004.MOV",
+   "text": "Linhas finas, cicatrizes de acne, poro aberto, pele áspera, tudo isso a gente consegue tratar com microagulhamento."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 7/IMG_3008.MOV",
+   "text": "Nós fazemos furinhos bem pequenininhos na pele e ela responde produzindo colágeno novo e se renovando."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 7/IMG_3010.MOV",
+   "text": "O resultado é uma pele mais lisinha, com menos marcas, poros mais fechados. Vem renovar sua pele comigo, me chame pelo link da bio."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "tudo isso",
+   "to": "microagulhamento",
+   "src": "bank:IMG_7541.MP4",
+   "ss": 5
+  },
+  {
+   "take": 1,
+   "from": "nós fazemos",
+   "to": "na pele",
+   "src": "bank:IMG_7542.MP4",
+   "ss": 8
+  },
+  {
+   "take": 2,
+   "from": "com menos",
+   "to": "fechados",
+   "src": "bank:IMG_7541.MP4",
+   "ss": 28
+  }
+ ]
+}

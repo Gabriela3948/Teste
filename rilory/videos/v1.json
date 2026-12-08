@@ -1,0 +1,54 @@
+{
+ "id": "v1",
+ "music": "m1.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 1/IMG_2866.MOV",
+   "text": "Barriga, flanco, braço, culote, tem sempre uma parte do corpo que não acompanha o resto. Você treina, come bem, perde medidas em todo lugar e ela continua do mesmo jeito."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 1/IMG_2869.MOV",
+   "text": "Isso acontece porque a gordura localizada é mais resistente e tem pouca circulação. Então responde muito menos à dieta e ao exercício físico, é a parte que o corpo queima por último."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 1/IMG_2875.MOV",
+   "text": "A aplicação de enzimas vai direto nessa região, quebra a célula de gordura e o corpo vai eliminando a cada sessão."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 1/IMG_2885.MOV",
+   "text": "Só falta aquela parte pra você se sentir bem no espelho? A aplicação de enzimas é pra você."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "tem sempre",
+   "to": "o resto",
+   "src": "net:IMG_6718.JPG"
+  },
+  {
+   "take": 0,
+   "from": "e ela continua",
+   "to": "jeito",
+   "src": "net:IMG_6719.JPG"
+  },
+  {
+   "take": 1,
+   "from": "a gordura localizada",
+   "to": "circulação",
+   "src": "net:IMG_6720.JPG"
+  },
+  {
+   "take": 2,
+   "from": "vai direto",
+   "to": "região",
+   "src": "net:IMG_6717.JPG"
+  },
+  {
+   "take": 2,
+   "from": "quebra a",
+   "to": "de gordura",
+   "src": "net:IMG_6721.JPG"
+  }
+ ]
+}

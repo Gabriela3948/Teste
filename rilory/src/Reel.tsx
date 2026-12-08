@@ -1,0 +1,94 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing, continueRender, delayRender} from 'remotion';
+
+const XF = 5; // frames de fusão entre cortes (sem corte seco)
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const ease = Easing.inOut(Easing.cubic);
+
+const fontHandle = delayRender('font');
+if (typeof document !== 'undefined') {
+  const f = new FontFace('TTCommons', `url(${staticFile('fonts/TTCommons-Medium.otf')})`);
+  f.load().then((x) => { (document as any).fonts.add(x); continueRender(fontHandle); }).catch(() => continueRender(fontHandle));
+}
+
+// zoom leve alternado: in lento / out lento, com rampa suave a partir do zoom do corte anterior
+const zoomOf = (i: number): [number, number] => (i % 2 === 0 ? [1.0, 1.06] : [1.15, 1.09]);
+
+const Seg: React.FC<{s: any; i: number; prevEnd: number; origin: string; isLast: boolean}> = ({s, i, prevEnd, origin, isLast}) => {
+  const f = useCurrentFrame(); // relativo ao início da sequência (startF - XF)
+  const t = f - XF;
+  const [z0, z1] = zoomOf(i);
+  const drift = interpolate(t, [0, s.durF], [z0, z1], {extrapolateLeft: 'clamp', extrapolateRight: 'extend'});
+  const ramp = i === 0 ? 1 : interpolate(t, [-XF, 9], [0, 1], {...clamp, easing: ease});
+  const scale = prevEnd + (drift - prevEnd) * ramp;
+  const opacity = i === 0 ? 1 : interpolate(t, [-XF, 0], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{opacity}}>
+      <OffthreadVideo muted src={staticFile(s.src)} startFrom={Math.max(0, s.inF - XF)}
+        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${scale})`, transformOrigin: origin}} />
+    </AbsoluteFill>
+  );
+};
+
+const Broll: React.FC<{b: any}> = ({b}) => {
+  const f = useCurrentFrame();
+  const n = b.endF - b.startF;
+  const opacity = Math.min(interpolate(f, [0, 6], [0, 1], clamp), interpolate(f, [n - 6, n], [1, 0], clamp));
+  const scale = interpolate(f, [0, n], b.zoom, clamp);
+  const st: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.pos, transform: `scale(${scale})`, filter: 'brightness(1.03) saturate(1.05)'};
+  return (
+    <AbsoluteFill style={{opacity, backgroundColor: '#000'}}>
+      {b.video ? <OffthreadVideo muted src={staticFile(b.src)} style={st} /> : <Img src={staticFile(b.src)} style={st} />}
+    </AbsoluteFill>
+  );
+};
+
+const Caption: React.FC<{c: any}> = ({c}) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [0, 3], [0, 1], clamp);
+  const y = interpolate(f, [0, 5], [8, 0], {...clamp, easing: Easing.out(Easing.cubic)});
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: '70%', display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${y}px)`}}>
+      <div style={{maxWidth: 700, textAlign: 'center', fontFamily: 'TTCommons', fontSize: 50, lineHeight: 1.12, color: '#fff', letterSpacing: 0.2,
+        textShadow: '0 2px 12px rgba(0,0,0,.65), 0 0 4px rgba(0,0,0,.6)', textWrap: 'balance' as any}}>{c.text}</div>
+    </div>
+  );
+};
+
+export const Reel: React.FC<{d: any}> = ({d}) => {
+  const frame = useCurrentFrame();
+  const ends: number[] = [];
+  d.segs.forEach((s: any, i: number) => ends.push(zoomOf(i)[1]));
+  const speechEnd = d.segs[d.segs.length - 1].startF + d.segs[d.segs.length - 1].durF;
+  const musicVol = (f: number) => d.musicVol * Math.min(interpolate(f, [0, 20], [0, 1], clamp), interpolate(f, [d.totalF - 22, d.totalF], [1, 0], clamp))
+    * interpolate(f, [speechEnd - 5, speechEnd + 8], [1, 1.9], clamp);
+  return (
+    <AbsoluteFill style={{backgroundColor: '#000'}}>
+      {d.segs.map((s: any, i: number) => {
+        const isLast = i === d.segs.length - 1;
+        const tail = isLast ? d.totalF - (s.startF + s.durF) : XF;
+        const avail = s.srcF - s.inF - s.durF;
+        const dur = s.durF + XF + Math.max(0, Math.min(tail, avail - 1));
+        return (
+          <Sequence key={i} from={s.startF - XF} durationInFrames={dur}>
+            <Seg s={s} i={i} prevEnd={i ? ends[i - 1] : 1} origin={d.origin} isLast={isLast} />
+          </Sequence>
+        );
+      })}
+      {d.segs.map((s: any, i: number) => (
+        <Sequence key={'a' + i} from={s.startF} durationInFrames={s.durF}>
+          <Audio src={staticFile(s.src)} startFrom={s.inF} endAt={s.inF + s.durF}
+            volume={(f) => Math.min(interpolate(f, [0, 2], [0, 1], clamp), interpolate(f, [s.durF - 3, s.durF], [1, 0], clamp))} />
+        </Sequence>
+      ))}
+      {d.broll.map((b: any, i: number) => (
+        <Sequence key={'b' + i} from={b.startF} durationInFrames={b.endF - b.startF}><Broll b={b} /></Sequence>
+      ))}
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 62%, rgba(0,0,0,.16) 100%)'}} />
+      {d.caps.map((c: any, i: number) => (
+        <Sequence key={'c' + i} from={c.startF} durationInFrames={Math.max(1, c.endF - c.startF)}><Caption c={c} /></Sequence>
+      ))}
+      <Audio src={staticFile(d.music)} loop volume={musicVol} />
+    </AbsoluteFill>
+  );
+};

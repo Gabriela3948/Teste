@@ -1,0 +1,55 @@
+{
+ "id": "v3",
+ "music": "m3.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 3/IMG_2911.MOV",
+   "text": "Relaxe o rosto e repare na sua testa. Tem uma ruguinha que continuou ali?"
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 3/IMG_2915.MOV",
+   "text": "Isso acontece porque o músculo dobra a pele no mesmo lugar o dia inteiro. É como se fosse uma folha de papel dobrada, sempre no mesmo lugar, e uma hora a marca fica."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 3/IMG_2918.MOV",
+   "text": "A toxina botulínica relaxa esse músculo, a pele para de dobrar e a marca vai suavizando. E quanto antes você começar a tratar, mais fácil é evitar que ela fique funda."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 3/IMG_2920.MOV",
+   "text": "Se essa ruguinha já não some quando você relaxa, o Botox é pra você."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "tem uma",
+   "to": "ali",
+   "src": "net:IMG_6728.JPG"
+  },
+  {
+   "take": 1,
+   "from": "o músculo dobra",
+   "to": "inteiro",
+   "src": "net:IMG_6726.JPG",
+   "pos": "50% 25%",
+   "zoom": [
+    1.25,
+    1.4
+   ]
+  },
+  {
+   "take": 2,
+   "from": "a pele para",
+   "to": "suavizando",
+   "src": "bank:IMG_1371.MP4",
+   "ss": 27
+  },
+  {
+   "take": 2,
+   "from": "mais fácil",
+   "to": "funda",
+   "src": "vid:TAKES SOLTOS/VÍDEO 3/IMG_2908.MOV",
+   "ss": 3.2
+  }
+ ]
+}

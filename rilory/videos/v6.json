@@ -1,0 +1,52 @@
+{
+ "id": "v6",
+ "music": "m3.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 6/IMG_2959.MOV",
+   "text": "O homem quase sempre percebe a queda de cabelo na foto, a entrada maior, o topo da cabeça brilhando no flash. E aí vem o boné, o corte mais baixinho, a esperança de que pare de cair sozinho."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 6/IMG_2969.MOV",
+   "text": "Só que a queda masculina costuma ser progressiva. O fio vai afinando a cada ciclo até o folículo parar de produzir. E quanto mais tempo passa, menos fio sobra para tratar."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 6/IMG_2971.MOV",
+   "text": "Na aplicação de enzimas capilares, a gente leva o ativo direto no couro cabeludo, nas entradas, no topo, para estimular o folículo e fortalecer o fio que ainda está ali."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 6/IMG_2976.MOV",
+   "text": "Se a sua entrada está maior do que na foto do ano passado, a enzima capilar é pra você."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "a entrada maior",
+   "to": "flash",
+   "src": "bank:IMG_6335.MP4",
+   "ss": 0.5
+  },
+  {
+   "take": 1,
+   "from": "o fio vai",
+   "to": "produzir",
+   "src": "bank:IMG_0804.MP4",
+   "ss": 0.5
+  },
+  {
+   "take": 2,
+   "from": "a gente leva",
+   "to": "cabeludo",
+   "src": "bank:IMG_6170.MP4",
+   "ss": 4
+  },
+  {
+   "take": 2,
+   "from": "para estimular",
+   "to": "ali",
+   "src": "bank:c360ddd7-ec7c-4133-b6f3-7ea55ef1023d.MP4",
+   "ss": 27
+  }
+ ]
+}

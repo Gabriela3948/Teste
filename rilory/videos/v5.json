@@ -1,0 +1,45 @@
+{
+ "id": "v5",
+ "music": "m2.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 5/IMG_2945.MOV",
+   "text": "Aquela bolinha de pele que enrosca no colar, prende na gola, na blusa, às vezes até machuca quando você passa a toalha, tem nome, se chama acrocórdon."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 5/IMG_2947.MOV",
+   "text": "Muita gente convive anos com ela, tenta tirar em casa, o que pode sangrar e até infeccionar."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 5/IMG_2952.MOV",
+   "text": "Com jato de plasma, eu removo e cauterizo a pele na hora, sem corte, sem ponto e em poucos minutos. Se essa bolinha te incomoda, fale comigo pelo link da bio."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "que enrosca",
+   "to": "blusa",
+   "src": "net:IMG_6713.JPG"
+  },
+  {
+   "take": 0,
+   "from": "tem nome",
+   "to": "acrocórdon",
+   "src": "net:IMG_6715.JPG"
+  },
+  {
+   "take": 1,
+   "from": "muita gente",
+   "to": "com ela",
+   "src": "net:IMG_6714.JPG"
+  },
+  {
+   "take": 2,
+   "from": "eu removo",
+   "to": "minutos",
+   "src": "bank:IMG_2384.MP4",
+   "ss": 1.5
+  }
+ ]
+}

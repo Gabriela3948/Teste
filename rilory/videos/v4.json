@@ -1,0 +1,44 @@
+{
+ "id": "v4",
+ "music": "m1.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 4/IMG_2923.MOV",
+   "text": "O rabo de cavalo está mais fino, o couro cabeludo aparece mais, tem cabelo no ralo, no travesseiro, na escova."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 4/IMG_2934.MOV",
+   "text": "Muita gente acha que é só uma fase e vai esperando passar, só que quando a queda continua por meses, o folículo vai enfraquecendo, o fio nasce cada vez mais fino, é como uma planta, sem nutrientes, ela até cresce, mas fraquinha."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 4/IMG_2937.MOV",
+   "text": "No tratamento capilar, a gente leva os ativos direto na raiz, estimula o couro cabeludo e o fio volta a nascer mais forte."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 4/IMG_2938.MOV",
+   "text": "Agende uma avaliação, o tratamento capilar pode te ajudar."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "o couro cabeludo",
+   "to": "aparece mais",
+   "src": "net:IMG_6709.JPG"
+  },
+  {
+   "take": 1,
+   "from": "o folículo vai",
+   "to": "mais fino",
+   "src": "vid:TAKES SOLTOS/VÍDEO 4/IMG_9919.MOV",
+   "ss": 3
+  },
+  {
+   "take": 2,
+   "from": "a gente leva",
+   "to": "cabeludo",
+   "src": "vid:TAKES SOLTOS/VÍDEO 4/IMG_9919.MOV",
+   "ss": 20
+  }
+ ]
+}

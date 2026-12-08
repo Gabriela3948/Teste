@@ -1,0 +1,61 @@
+{
+ "id": "v2",
+ "music": "m2.mp3",
+ "takes": [
+  {
+   "file": "TAKES SOLTOS/VÍDEO 2/IMG_2890.MOV",
+   "text": "Já te perguntaram se você estava brava em um dia que você estava tranquila? Uma reunião, uma foto, até em casa. Alguém olha e pergunta se está acontecendo alguma coisa. Muitas vezes a culpa é dessa ruguinha aqui, entre as sobrancelhas."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 2/IMG_2898.MOV",
+   "text": "De tanto franzir pra ler, pra olhar o celular, pra se proteger do sol, o músculo fica forte e o rosto passa uma expressão que não é a sua."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 2/IMG_2904.MOV",
+   "text": "Com a toxina botulínica, a gente relaxa esse músculo, a pele para de vincar e o rosto fica mais leve, sem perder a expressão."
+  },
+  {
+   "file": "TAKES SOLTOS/VÍDEO 2/IMG_2906.MOV",
+   "text": "Se seu rosto não está transmitindo leveza, o Botox pode te ajudar."
+  }
+ ],
+ "broll": [
+  {
+   "take": 0,
+   "from": "alguém olha",
+   "to": "alguma coisa",
+   "src": "net:IMG_6726.JPG",
+   "pos": "50% 30%"
+  },
+  {
+   "take": 1,
+   "from": "de tanto",
+   "to": "ler",
+   "src": "vid:TAKES SOLTOS/VÍDEO 2/IMG_2894.MOV",
+   "ss": 0.4,
+   "pad": 0.0
+  },
+  {
+   "take": 1,
+   "from": "pra olhar",
+   "to": "celular",
+   "src": "vid:TAKES SOLTOS/VÍDEO 2/IMG_2895.MOV",
+   "ss": 0.4,
+   "pad": 0.0
+  },
+  {
+   "take": 1,
+   "from": "pra se",
+   "to": "sol",
+   "src": "vid:TAKES SOLTOS/VÍDEO 2/IMG_2896.MOV",
+   "ss": 0.3
+  },
+  {
+   "take": 2,
+   "from": "a gente relaxa",
+   "to": "vincar",
+   "src": "bank:IMG_1371.MP4",
+   "ss": 12
+  }
+ ]
+}
