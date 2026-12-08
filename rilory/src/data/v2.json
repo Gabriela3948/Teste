@@ -1,0 +1,221 @@
+{
+ "id": "v2",
+ "fps": 30,
+ "totalF": 1130,
+ "segs": [
+  {
+   "src": "v2/t0.mp4",
+   "take": 0,
+   "inF": 0,
+   "durF": 463,
+   "startF": 0,
+   "srcF": 483
+  },
+  {
+   "src": "v2/t1.mp4",
+   "take": 1,
+   "inF": 20,
+   "durF": 287,
+   "startF": 463,
+   "srcF": 324
+  },
+  {
+   "src": "v2/t2.mp4",
+   "take": 2,
+   "inF": 0,
+   "durF": 229,
+   "startF": 750,
+   "srcF": 243
+  },
+  {
+   "src": "v2/t3.mp4",
+   "take": 3,
+   "inF": 25,
+   "durF": 137,
+   "startF": 979,
+   "srcF": 186
+  }
+ ],
+ "caps": [
+  {
+   "startF": 0,
+   "endF": 68,
+   "text": "já te perguntaram se você"
+  },
+  {
+   "startF": 67,
+   "endF": 97,
+   "text": "estava brava em um dia"
+  },
+  {
+   "startF": 96,
+   "endF": 145,
+   "text": "que você estava tranquila?"
+  },
+  {
+   "startF": 151,
+   "endF": 209,
+   "text": "uma reunião, uma foto"
+  },
+  {
+   "startF": 215,
+   "endF": 244,
+   "text": "até em casa"
+  },
+  {
+   "startF": 243,
+   "endF": 286,
+   "text": "alguém olha e pergunta se está"
+  },
+  {
+   "startF": 285,
+   "endF": 335,
+   "text": "acontecendo alguma coisa"
+  },
+  {
+   "startF": 344,
+   "endF": 398,
+   "text": "muitas vezes a culpa é dessa"
+  },
+  {
+   "startF": 397,
+   "endF": 435,
+   "text": "ruguinha aqui, entre"
+  },
+  {
+   "startF": 434,
+   "endF": 466,
+   "text": "as sobrancelhas"
+  },
+  {
+   "startF": 465,
+   "endF": 526,
+   "text": "de tanto franzir pra ler"
+  },
+  {
+   "startF": 535,
+   "endF": 567,
+   "text": "pra olhar o celular"
+  },
+  {
+   "startF": 573,
+   "endF": 616,
+   "text": "pra se proteger do sol"
+  },
+  {
+   "startF": 626,
+   "endF": 681,
+   "text": "o músculo fica forte e o rosto"
+  },
+  {
+   "startF": 680,
+   "endF": 729,
+   "text": "passa uma expressão que não"
+  },
+  {
+   "startF": 728,
+   "endF": 750,
+   "text": "é a sua"
+  },
+  {
+   "startF": 749,
+   "endF": 811,
+   "text": "com a toxina botulínica"
+  },
+  {
+   "startF": 810,
+   "endF": 856,
+   "text": "a gente relaxa esse músculo"
+  },
+  {
+   "startF": 860,
+   "endF": 897,
+   "text": "a pele para de vincar"
+  },
+  {
+   "startF": 896,
+   "endF": 938,
+   "text": "e o rosto fica mais leve"
+  },
+  {
+   "startF": 937,
+   "endF": 982,
+   "text": "sem perder a expressão"
+  },
+  {
+   "startF": 981,
+   "endF": 1035,
+   "text": "se seu rosto não está"
+  },
+  {
+   "startF": 1034,
+   "endF": 1074,
+   "text": "transmitindo leveza"
+  },
+  {
+   "startF": 1073,
+   "endF": 1116,
+   "text": "o botox pode te ajudar"
+  }
+ ],
+ "broll": [
+  {
+   "startF": 244,
+   "endF": 334,
+   "src": "v2/b0.jpg",
+   "video": false,
+   "pos": "50% 30%",
+   "zoom": [
+    1.04,
+    1.12
+   ]
+  },
+  {
+   "startF": 466,
+   "endF": 522,
+   "src": "v2/b1.mp4",
+   "video": true,
+   "pos": "50% 50%",
+   "zoom": [
+    1.04,
+    1.12
+   ]
+  },
+  {
+   "startF": 536,
+   "endF": 563,
+   "src": "v2/b2.mp4",
+   "video": true,
+   "pos": "50% 50%",
+   "zoom": [
+    1.04,
+    1.12
+   ]
+  },
+  {
+   "startF": 574,
+   "endF": 615,
+   "src": "v2/b3.mp4",
+   "video": true,
+   "pos": "50% 50%",
+   "zoom": [
+    1.04,
+    1.12
+   ]
+  },
+  {
+   "startF": 811,
+   "endF": 900,
+   "src": "v2/b4.mp4",
+   "video": true,
+   "pos": "50% 50%",
+   "zoom": [
+    1.04,
+    1.12
+   ]
+  }
+ ],
+ "music": "v2/music.m4a",
+ "musicVol": 0.11,
+ "origin": "50% 36%"
+}
