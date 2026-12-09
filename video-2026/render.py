@@ -39,6 +39,7 @@ JANELAS = [
 ]
 FLASH = {448: .25, 449: .5, 450: .75, 451: 1, 452: .85, 453: .68, 454: .5, 455: .3, 456: .12}
 TEXTO = '2026'
+VAO = 4      # espessura do filete escuro entre os pedacos do mosaico (px)
 # Abertura: cada numero e montado por pedacos de video que aparecem de uma vez,
 # um por batida. Medido na referencia: (x0, y0, x1, y1) em fracao da caixa do
 # numero, na ordem em que aparecem; 'diag' e o pedaco inclinado do 2.
@@ -102,17 +103,24 @@ def pecas_abertura():
         ox, oy = x0 + (i % 2) * (dw + gx), y0 + (i // 2) * (dh + gy)
         g = glifo(c, dw, dh).astype(np.float32) / 255
         for peca, pop in zip(PECAS[c], POPS[i]):
-            sel = np.zeros((dh, dw), np.uint8)
+            sel = np.zeros((dh, dw), np.uint8); borda = None
             if peca == 'diag':
-                pts = np.array([(int(a * dw), int(b * dh)) for a, b in DIAG])
+                pts = np.array([(int(a * dw), int(b * dh)) for a, b in DIAG], np.int32)
                 cv2.fillPoly(sel, [pts], 1)
                 bx0, by0, bx1, by1 = 0, int(.36 * dh), dw, int(.80 * dh)
+                # filete escuro na borda de cima, separando do pedaco vizinho
+                borda = cv2.dilate(sel, np.ones((2 * VAO + 1, 2 * VAO + 1), np.uint8))
+                borda = (g * borda)[by0:by1, bx0:bx1, None]
             else:
                 bx0, by0, bx1, by1 = (int(round(peca[0] * dw)), int(round(peca[1] * dh)),
                                       int(round(peca[2] * dw)), int(round(peca[3] * dh)))
-                sel[by0:by1, bx0:bx1] = 1
+                # filete escuro entre pedacos vizinhos (nao nas bordas externas do numero)
+                v = VAO // 2
+                sel[by0 + (v if by0 > 0 else 0):by1 - (v if by1 < dh else 0),
+                    bx0 + (v if bx0 > 0 else 0):bx1 - (v if bx1 < dw else 0)] = 1
             out.append(dict(x=ox + bx0, y=oy + by0, w=bx1 - bx0, h=by1 - by0, pop=pop,
-                            diag=peca == 'diag', alpha=(g * sel)[by0:by1, bx0:bx1, None]))
+                            diag=peca == 'diag', borda=borda,
+                            alpha=(g * sel)[by0:by1, bx0:bx1, None]))
     return out
 
 
@@ -139,6 +147,18 @@ def probe(path):
         return float(j['format']['duration']), (j['streams'][0].get('color_transfer') or '')
     except Exception:
         return None, ''
+
+
+def brilho(path, dur):
+    """Luminosidade media do clipe (0-255), pelo ponto mais escuro de 3 amostras."""
+    vals = []
+    for f in (0.15, 0.5, 0.85):
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{dur * f:.2f}', '-i', path, '-frames:v', '1',
+                            '-vf', 'scale=32:32', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+                           capture_output=True)
+        if r.stdout:
+            vals.append(np.frombuffer(r.stdout, np.uint8).mean())
+    return min(vals) if vals else 0
 
 
 def normaliza(src, dst, inicio, dur, w, h, hdr):
@@ -232,8 +252,12 @@ def main():
                     info[q] = (info[q][0], info[q][1], True)
             elif len(info[p]) > 2:
                 corpo[-1]['inicio'] = round(max(0.0, d * 0.75 - need), 2); corpo[-1]['REPETIDO'] = True
-        longos = sorted(arqs, key=lambda q: -info[q][0])[:n_mos]
-        longos.sort()
+        # mosaico: clipes longos e claros (cena escura some dentro do numero)
+        cand = [q for q in arqs if info[q][0] >= INTRO_FIM / FPS] or arqs
+        if len(cand) < n_mos:
+            cand = sorted(arqs, key=lambda q: -info[q][0])[:max(n_mos, len(cand))]
+        longos = sorted(cand, key=lambda q: -brilho(q, info[q][0]))[:n_mos]
+        random.Random(a.semente).shuffle(longos)
         mos = [dict(clipe=os.path.relpath(p, a.pasta), inicio=0.0) for p in longos]
         plano = dict(corpo=corpo, mosaico=mos)
         json.dump(plano, open(a.plano, 'w'), indent=1, ensure_ascii=False)
@@ -293,6 +317,8 @@ def main():
                 else:
                     q = q[:t['h'], :t['w']]
                 reg = fr[t['y']:t['y'] + t['h'], t['x']:t['x'] + t['w']]
+                if t['borda'] is not None:
+                    reg *= 1 - t['borda']
                 reg[:] = reg * (1 - t['alpha']) + q * t['alpha']
             fr = np.clip(fr, 0, 255).astype(np.uint8)
         elif f >= FIM:
