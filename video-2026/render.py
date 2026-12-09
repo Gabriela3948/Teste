@@ -42,89 +42,33 @@ try:
     JANELAS_BOAS = {k: v for k, v in json.load(open(os.path.join(AQUI, 'janelas.json'))).items() if k != '_'}
 except FileNotFoundError:
     JANELAS_BOAS = {}
-TEXTO = '2026'
-VAO = 4      # espessura do filete escuro entre os pedacos do mosaico (px)
-# Abertura: cada numero e montado por pedacos de video que aparecem de uma vez,
-# um por batida. Medido na referencia: (x0, y0, x1, y1) em fracao da caixa do
-# numero, na ordem em que aparecem; 'diag' e o pedaco inclinado do 2.
-DIAG = [(.62, .37), (1.05, .53), (1.05, .9), (-.05, .9), (-.05, .55)]
-PECAS = {
-    '2': [(0, .15, .5, .41), (0, 0, 1, .15), (.5, .15, 1, .72), 'diag',
-          (0, .67, .41, 1), (.41, .835, 1, 1)],
-    '0': [(0, 0, 1, .19), (.5, .19, 1, .47), (.5, .47, 1, .81), (0, .81, 1, 1),
-          (0, .515, .5, .81), (0, .19, .5, .515)],
-    '6': [(0, 0, 1, .15), (.5, .15, 1, .30), (0, .15, .5, .29), (0, .29, 1, .605),
-          (0, .605, .5, .79), (.5, .605, 1, .79), (0, .79, 1, 1)],
-}
-# quadro em que cada pedaco aparece, por numero
-POPS = [[8, 13, 19, 23, 26, 31], [64, 69, 75, 78, 82, 86],
-        [119, 124, 130, 134, 137, 142], [174, 180, 185, 189, 192, 195, 197]]
-
-
-def glifo(c, w, h):
-    """Desenha o numero no mesmo formato da referencia (mascara uint8 h x w)."""
-    k = 4; Wd, Hd = w * k, h * k
-    m = np.zeros((Hd, Wd), np.uint8)
-    X = lambda f: int(round(f * Wd)); Y = lambda f: int(round(f * Hd))
-
-    def estadio(img, x0, y0, x1, y1, val):
-        x0, y0, x1, y1 = X(x0), Y(y0), X(x1), Y(y1); rad = (x1 - x0) // 2
-        cv2.rectangle(img, (x0, y0 + rad), (x1, y1 - rad), val, -1)
-        for cx, cy in ((x0 + rad, y0 + rad), (x1 - rad, y1 - rad)):
-            cv2.circle(img, (cx, cy), rad, val, -1)
-    SL, SR = .415, .585
-    if c == '0':
-        estadio(m, 0, 0, 1, 1, 255); estadio(m, SL, .135, SR, .87, 0)
-    elif c == '6':
-        estadio(m, 0, 0, 1, 1, 255)
-        estadio(m, SL, .135, SR, .40, 0)
-        cv2.rectangle(m, (X(.5), Y(.29)), (Wd, Y(.365)), 0, -1)
-        rr = int(Wd * .30); cx, cy = Wd - rr, Y(.365) + rr
-        q = np.zeros_like(m); cv2.rectangle(q, (cx, Y(.365)), (Wd, cy), 255, -1)
-        cv2.circle(q, (cx, cy), rr, 0, -1); m[q > 0] = 0
-        estadio(m, SL, .51, SR, .87, 0)
-    elif c == '2':
-        top = np.zeros_like(m); estadio(top, 0, 0, 1, 1, 255); top[Y(.45):] = 0
-        estadio(top, SL, .135, SR, .6, 0); top[Y(.41):, :X(SR)] = 0
-        pts = np.array([(X(SR), Y(.36)), (X(SR), Y(.425)), (X(.30), Y(.52)), (0, Y(.655)), (0, Hd),
-                        (Wd, Hd), (Wd, Y(.835)), (X(SL), Y(.835)), (X(SL), Y(.715)),
-                        (X(.74), Y(.60)), (Wd, Y(.50)), (Wd, Y(.36))])
-        cv2.fillPoly(m, [pts], 255); m |= top
-        m = cv2.GaussianBlur(m, (0, 0), Wd * .035); m = ((m > 127) * 255).astype(np.uint8)
-    else:
-        raise ValueError('numero nao desenhado: ' + c)
-    m = cv2.GaussianBlur(m, (0, 0), k * .6)
-    return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
+# Abertura: o formato dos numeros e a divisao dos pedacos vem de molde.png
+# (cada pedaco pintado de uma cor, fundo preto). Um ponto dentro de cada
+# pedaco, na ordem em que aparecem (numeracao do molde):
+PONTOS = [(362, 418), (263, 531), (465, 566), (328, 695), (263, 865), (426, 879),
+          (715, 418), (618, 572), (815, 572), (618, 738), (815, 738), (715, 868),
+          (362, 1056), (263, 1169), (465, 1204), (328, 1333), (263, 1503), (426, 1517),
+          (646, 1057), (793, 1082), (618, 1228), (781, 1268), (618, 1393), (814, 1393), (715, 1506)]
+# quadro em que cada pedaco aparece (medido na referencia)
+POPS = [8, 13, 19, 23, 26, 31, 64, 69, 75, 78, 82, 86,
+        119, 124, 130, 134, 137, 142, 174, 180, 185, 189, 192, 195, 197]
 
 
 def pecas_abertura():
-    """Lista de pecas do mosaico: posicao, mascara e quadro em que aparece."""
-    dh = int(H * 0.40); dw = int(dh * 0.405); dw += dw % 2
-    gx, gy = int(dw * .11), int(dh * .045)
-    x0 = (W - 2 * dw - gx) // 2; y0 = (H - 2 * dh - gy) // 2
+    """Pedacos do mosaico a partir do molde: posicao, mascara e quadro de entrada."""
+    molde = cv2.imread(os.path.join(AQUI, 'molde.png'))
+    if molde.shape[:2] != (H, W):
+        molde = cv2.resize(molde, (W, H), interpolation=cv2.INTER_NEAREST)
     out = []
-    for i, c in enumerate(TEXTO):
-        ox, oy = x0 + (i % 2) * (dw + gx), y0 + (i // 2) * (dh + gy)
-        g = glifo(c, dw, dh).astype(np.float32) / 255
-        for peca, pop in zip(PECAS[c], POPS[i]):
-            sel = np.zeros((dh, dw), np.uint8); borda = None
-            if peca == 'diag':
-                pts = np.array([(int(a * dw), int(b * dh)) for a, b in DIAG], np.int32)
-                cv2.fillPoly(sel, [pts], 1)
-                bx0, by0, bx1, by1 = 0, int(.36 * dh), dw, int(.80 * dh)
-                # filete escuro na borda de cima, separando do pedaco vizinho
-                borda = cv2.dilate(sel, np.ones((2 * VAO + 1, 2 * VAO + 1), np.uint8))
-                borda = (g * borda)[by0:by1, bx0:bx1, None]
-            else:
-                bx0, by0, bx1, by1 = (int(round(peca[0] * dw)), int(round(peca[1] * dh)),
-                                      int(round(peca[2] * dw)), int(round(peca[3] * dh)))
-                # filete escuro entre pedacos vizinhos (nao nas bordas externas do numero)
-                v = VAO // 2
-                sel[by0 + (v if by0 > 0 else 0):by1 - (v if by1 < dh else 0),
-                    bx0 + (v if bx0 > 0 else 0):bx1 - (v if bx1 < dw else 0)] = 1
-            out.append(dict(x=ox + bx0, y=oy + by0, w=bx1 - bx0, h=by1 - by0, pop=pop,
-                            diag=peca == 'diag', borda=borda,
-                            alpha=(g * sel)[by0:by1, bx0:bx1, None]))
+    for (px, py), pop in zip(PONTOS, POPS):
+        cor = molde[py, px]
+        assert cor.any(), f'ponto {(px, py)} caiu fora dos numeros do molde'
+        m = np.all(molde == cor, axis=2).astype(np.float32)
+        ys, xs = np.where(m > 0)
+        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+        x0 -= 2; y0 -= 2; x1 += 2; y1 += 2
+        alpha = cv2.GaussianBlur(m, (0, 0), 0.8)[y0:y1, x0:x1, None]   # suaviza o serrilhado
+        out.append(dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0, pop=pop, alpha=alpha))
     return out
 
 
@@ -295,11 +239,7 @@ def main():
         s['arq'] = prep(c, (s['fim'] - s['ini']) / FPS, W, H, f"c{s['n']:02d}")
     for k, t in enumerate(pecas):
         item = plano['mosaico'][k % len(plano['mosaico'])]
-        if t['diag']:        # o video entra inclinado, como na referencia
-            lado = int(np.hypot(t['w'], t['h'])); lado += lado % 2
-            arq = prep(item, INTRO_FIM / FPS, lado, lado, f'm{k + 1:02d}')
-        else:
-            arq = prep(item, INTRO_FIM / FPS, t['w'] + t['w'] % 2, t['h'] + t['h'] % 2, f'm{k + 1:02d}')
+        arq = prep(item, INTRO_FIM / FPS, t['w'] + t['w'] % 2, t['h'] + t['h'] % 2, f'm{k + 1:02d}')
         t['clip'] = Clipe(arq, loop=True)
 
     enc = subprocess.Popen(
@@ -321,17 +261,8 @@ def main():
                 q = t['clip'].prox()
                 if f < t['pop'] or q is None:
                     continue
-                if t['diag']:
-                    L = q.shape[0]
-                    M = cv2.getRotationMatrix2D((L / 2, L / 2), 35, 1.0)
-                    q = cv2.warpAffine(q, M, (L, L))
-                    q = q[(L - t['h']) // 2:(L - t['h']) // 2 + t['h'], (L - t['w']) // 2:(L - t['w']) // 2 + t['w']]
-                else:
-                    q = q[:t['h'], :t['w']]
                 reg = fr[t['y']:t['y'] + t['h'], t['x']:t['x'] + t['w']]
-                if t['borda'] is not None:
-                    reg *= 1 - t['borda']
-                reg[:] = reg * (1 - t['alpha']) + q * t['alpha']
+                reg += q[:t['h'], :t['w']] * t['alpha']
             fr = np.clip(fr, 0, 255).astype(np.uint8)
         elif f >= FIM:
             fr = np.zeros((H, W, 3), np.uint8)
