@@ -1,0 +1,11 @@
+{
+ "_": "Trecho (inicio, fim, em segundos) de cada video em que a pessoa aparece. Videos fora desta lista usam o meio.",
+ "2E07306B-FF51-4084-BDE2-F81251D014C7.MP4": [1.05, 2.0],
+ "IMG_5027.MOV": [2.9, 4.3],
+ "IMG_5036.MOV": [3.0, 4.8],
+ "IMG_5505.MOV": [0.0, 1.4],
+ "IMG_7313.mov": [0.0, 2.8],
+ "IMG_9251.MOV": [0.0, 3.2],
+ "copy_CAB2BD34-8BAA-4F84-BEAE-FC62012BA24B.MOV": [0.0, 3.3],
+ "copy_C50FD1B4-A2DF-41C1-AD06-B2752029713F.MOV": [8.8, 11.1]
+}

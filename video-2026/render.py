@@ -38,6 +38,10 @@ JANELAS = [
     (437, 451, 0.81, None, None),
 ]
 FLASH = {448: .25, 449: .5, 450: .75, 451: 1, 452: .85, 453: .68, 454: .5, 455: .3, 456: .12}
+try:
+    JANELAS_BOAS = {k: v for k, v in json.load(open(os.path.join(AQUI, 'janelas.json'))).items() if k != '_'}
+except FileNotFoundError:
+    JANELAS_BOAS = {}
 TEXTO = '2026'
 VAO = 4      # espessura do filete escuro entre os pedacos do mosaico (px)
 # Abertura: cada numero e montado por pedacos de video que aparecem de uma vez,
@@ -149,6 +153,14 @@ def probe(path):
         return None, ''
 
 
+def inicio_trecho(nome, dur_clipe, need):
+    """Segundo de partida: centraliza o corte no trecho marcado em janelas.json (ou no meio)."""
+    a, b = JANELAS_BOAS.get(os.path.basename(nome), (0.0, dur_clipe))
+    b = min(b, dur_clipe)
+    ini = a + (b - a - need) / 2
+    return round(min(max(0.0, ini), max(0.0, dur_clipe - need)), 2)
+
+
 def brilho(path, dur):
     """Luminosidade media do clipe (0-255), pelo ponto mais escuro de 3 amostras."""
     vals = []
@@ -241,7 +253,7 @@ def main():
             p = next((q for q in livres if info[q][0] >= need), livres[0])
             livres.remove(p)
             d = info[p][0]
-            ini = max(0.0, (d - need) / 2)
+            ini = inicio_trecho(p, d, need)
             if p in reuso:      # trecho do comeco agora, trecho do fim na segunda vez
                 ini = d * 0.12
             corpo.append(dict(n=s['n'], tempo=round(s['ini'] / FPS, 2), dur=round(need, 2),
