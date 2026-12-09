@@ -7,7 +7,7 @@ Uso:
 Na primeira execucao cria plano.json (qual clipe entra em cada corte e de que
 segundo ele parte). Edite esse arquivo e rode de novo para ajustar.
 """
-import argparse, json, os, subprocess, sys
+import argparse, hashlib, json, os, re, subprocess, sys
 import cv2, numpy as np
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -186,6 +186,20 @@ def main():
         else:
             print('! ignorado (nao consegui ler):', p)
     arqs = [p for p in arqs if p in info]
+    # descarta duplicados: mesmo nome (ignorando " (1)", "_1", "copia") ou mesmo conteudo
+    vistos = {}; unicos = []
+    for p in arqs:
+        base = re.sub(r'(\s*\(\d+\)|\s*-?\s*c[oó]pia|\s*copy)$', '',
+                      os.path.splitext(os.path.basename(p))[0].lower()).strip()
+        with open(p, 'rb') as fh:
+            dig = hashlib.md5(fh.read(4 << 20)).hexdigest() + str(os.path.getsize(p))
+        dur = round(info[p][0], 1)
+        rep = vistos.get(('n', base)) or vistos.get(('c', dig))
+        if rep and (('c', dig) in vistos or abs(info[rep][0] - info[p][0]) < 0.15):
+            print('! duplicado, ignorado:', os.path.basename(p), '=', os.path.basename(rep))
+            continue
+        vistos[('n', base)] = p; vistos[('c', dig)] = p; unicos.append(p)
+    arqs = unicos
     sl = slots()
     pecas = pecas_abertura(); n_mos = len(pecas)
     print(f'{len(arqs)} clipes lidos | {len(sl)} cortes no corpo | {n_mos} quadros no mosaico')
