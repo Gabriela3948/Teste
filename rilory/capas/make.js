@@ -8,7 +8,7 @@ const C = [
   {n: 'CAPA 2 - Botox ruga entre as sobrancelhas', img: 'v2n_168.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Vivem perguntando se você', h: ['ESTÁ BRAVA?'], pill: 'a culpa pode ser <b>dessa ruguinha</b>'},
   {n: 'CAPA 3 - Botox linhas da testa', img: 'v3_5.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Aquela', h: ['RUGUINHA', 'NA TESTA'], pill: 'que <b>não some</b> nem com o rosto relaxado'},
   {n: 'CAPA 4 - Tratamento capilar queda', img: 'v4_3.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Seu cabelo está', h: ['CAINDO', 'DEMAIS?'], pill: 'não espere <b>a fase passar</b>'},
-  {n: 'CAPA 5 - Acrocordon jato de plasma', img: 'v5_4.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Como tirar o', h: ['ACROCÓRDON'], pill: 'a <b>bolinha de pele</b> sem corte e sem ponto'},
+  {n: 'CAPA 5 - Acrocordon jato de plasma', img: 'v5_4.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Remoção de', h: ['ACROCÓRDON'], pill: 'aquela <b>bolinha de pele</b> que tanto incomoda'},
   {n: 'CAPA 6 - Enzima capilar masculina', img: 'v6_1.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Homem, a entrada está', h: ['AUMENTANDO?'], pill: 'conheça a <b>enzima capilar</b>'},
   {n: 'CAPA 7 - Microagulhamento', img: 'v7_2.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Pele mais lisinha com', h: ['MICRO', 'AGULHAMENTO'], pill: 'linhas finas, <b>cicatrizes</b> e poros'},
 ];
