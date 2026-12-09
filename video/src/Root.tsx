@@ -10,6 +10,8 @@ import {TOTAL as TOTAL4} from './p4/timing';
 import {CapaMigracaoArte} from './p5/Capa';
 import {ReelMigracao} from './p5/Reel';
 import {TOTAL as TOTAL5} from './p5/timing';
+import {ReelCercas} from './p6/Reel';
+import {TOTAL as TOTAL6} from './p6/id';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
@@ -27,5 +29,6 @@ export const Root: React.FC = () => (
   <Composition id="AldeiaFuturo" component={ReelFuturo} durationInFrames={TOTAL4} fps={30} width={1080} height={1920} />
   <Composition id="AldeiaMigracao" component={ReelMigracao} durationInFrames={TOTAL5} fps={30} width={1080} height={1920} />
   <Composition id="CapaMigracaoArte" component={CapaMigracaoArte} durationInFrames={1} fps={30} width={1080} height={1920} />
+  <Composition id="AldeiaCercas" component={ReelCercas} durationInFrames={TOTAL6} fps={30} width={1080} height={1920} />
   </>
 );
