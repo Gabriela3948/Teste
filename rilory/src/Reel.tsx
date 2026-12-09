@@ -79,7 +79,7 @@ export const Reel: React.FC<{d: any}> = ({d}) => {
   const frame = useCurrentFrame();
   const period = d.totalF / (Math.max(1, Math.round(d.totalF / 270)) + 0.5); // termina aproximado no CTA
   const speechEnd = d.segs[d.segs.length - 1].startF + d.segs[d.segs.length - 1].durF;
-  const musicVol = (f: number) => d.musicVol * Math.min(interpolate(f, [0, 20], [0, 1], clamp), interpolate(f, [d.totalF - 12, d.totalF], [1, 0], clamp));
+  const musicVol = (f: number) => d.musicVol * Math.min(interpolate(f, [0, 20], [0, 1], clamp), interpolate(f, [d.totalF - 24, d.totalF], [1, 0], clamp));
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {d.segs.map((s: any, i: number) => {

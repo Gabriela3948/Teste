@@ -165,7 +165,7 @@ def main(cfgp):
     for i,c in enumerate(caps):  # legendas contíguas, sem sobreposição
         nxt=caps[i+1]['startF'] if i+1<len(caps) else round(T*FPS)
         c['endF']=min(nxt,max(c['endF']+4,c['startF']+12)) if nxt-c['endF']>8 else nxt
-    total=round(T*FPS)+cfg.get('tailF',4); raw=[]
+    ls=segs[-1]; total=round(T*FPS)+cfg.get('tailF',max(4,min(ls['srcF']-ls['inF']-ls['durF']-8,84))); raw=[]  # o último take segue até quase o fim (sorriso); raw=[]
     for bi,b in enumerate(cfg.get('broll',[])):
         ws=takeinfo[b['take']][0]
         s,sn=tl(b['take'],find(ws,b['from']),snap=True); en,en_sn=tl(b['take'],find(ws,b['to'],True),True,snap=True)
