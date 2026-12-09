@@ -15,8 +15,8 @@ export const PAL: Record<Tom, Pal> = {
     tri: ['#305068', '#305068'], circ: '#102030', play: '#B4D060', ring: 'rgba(180,208,96,.75)', shadow: '0 14px 30px rgba(21,32,43,.16)',
   },
   escuro: {
-    ink: '#FFFFFF', hl: '#B0F7B6', label: '#B0F7B6', pillBg: '#B0F7B6', pillTx: '#06202E', box: '#B0F7B6', boxTx: '#06202E',
-    tri: ['#0B6398', '#063A5C'], circ: '#04121C', play: '#B0F7B6', ring: 'rgba(176,247,182,.7)', shadow: '0 22px 50px rgba(0,0,0,.45)',
+    ink: '#FFFFFF', hl: '#B6D150', label: '#B6D150', pillBg: '#B6D150', pillTx: '#06202E', box: '#B6D150', boxTx: '#06202E',
+    tri: ['#0B6398', '#063A5C'], circ: '#04121C', play: '#B6D150', ring: 'rgba(182,209,80,.7)', shadow: '0 22px 50px rgba(0,0,0,.45)',
   },
 };
 

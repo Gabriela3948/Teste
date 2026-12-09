@@ -6,14 +6,15 @@ import {CaixaApoio, Chamada, FundoCapa, PAL, Selo, Tom, TrianguloPlay} from '../
 const POP = 'Poppins';
 const b = (t: string) => <span style={{fontWeight: 700}}>{t}</span>;
 
-export const CapaChat: React.FC<{tom?: Tom}> = ({tom = 'escuro'}) => {
+// logo: a versao para fundo escuro no verde-limao da Aldeia (o PDF original vem em verde-menta: p7/logo_chat_ondark.png)
+export const CapaChat: React.FC<{tom?: Tom; logo?: string}> = ({tom = 'escuro', logo = 'p7/logo_chat_ondark_lima.png'}) => {
   const pal = PAL[tom];
   return (
     <AbsoluteFill>
       <FundoCapa tom={tom} />
       <TrianguloPlay pal={pal} id="triChat" />
 
-      {tom === 'escuro' && <Img src={staticFile('p7/logo_chat_ondark.png')} style={{position: 'absolute', left: 81, top: 309, height: 132}} />}
+      {tom === 'escuro' && <Img src={staticFile(logo)} style={{position: 'absolute', left: 81, top: 309, height: 132}} />}
       {/* o selo fica antes do canto em que a grade do perfil poe o icone de Reels */}
       <Selo pal={pal} font={POP} style={{right: 180, top: 343}}>EM BREVE</Selo>
 
