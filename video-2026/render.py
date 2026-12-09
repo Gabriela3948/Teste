@@ -2,14 +2,13 @@
 """Remonta o video de referencia em 9:16 com os clipes de uma pasta.
 
 Uso:
-  python3 render.py PASTA_DOS_CLIPES [-o saida.mp4] [--plano plano.json] [--texto 2026]
+  python3 render.py PASTA_DOS_CLIPES [-o saida.mp4] [--plano plano.json]
 
 Na primeira execucao cria plano.json (qual clipe entra em cada corte e de que
 segundo ele parte). Edite esse arquivo e rode de novo para ajustar.
 """
 import argparse, json, os, subprocess, sys
 import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 W, H, FPS = 1080, 1920, 30
@@ -19,8 +18,6 @@ EXT = ('.mp4', '.mov', '.m4v', '.avi', '.mkv', '.webm', '.mts', '.3gp')
 
 # ---- linha do tempo medida na referencia (quadro inicial de cada corte) ----
 INTRO_FIM = 229
-REVEAL = [5, 62, 117, 172]   # quadro em que cada numero comeca a ser desenhado
-REVEAL_DUR = 26
 CORTES = [229, 234, 241, 248, 252, 257, 265, 271, 278, 290, 296,   # rajada 1
           304,                                                     # fundo pop-up A
           342, 347, 354, 358,                                      # rajada 2
@@ -41,13 +38,82 @@ JANELAS = [
     (437, 451, 0.81, None, None),
 ]
 FLASH = {448: .25, 449: .5, 450: .75, 451: 1, 452: .85, 453: .68, 454: .5, 455: .3, 456: .12}
-N_MOSAICO = [6, 7, 6, 7]
-LAYOUT = {
-    6: [(0, 0, 1, .2), (0, .2, .5, .3), (.5, .2, .5, .3), (0, .5, 1, .22),
-        (0, .72, .5, .28), (.5, .72, .5, .28)],
-    7: [(0, 0, .5, .18), (.5, 0, .5, .18), (0, .18, .5, .3), (.5, .18, .5, .3),
-        (0, .48, .5, .32), (.5, .48, .5, .32), (0, .8, 1, .2)],
+TEXTO = '2026'
+# Abertura: cada numero e montado por pedacos de video que aparecem de uma vez,
+# um por batida. Medido na referencia: (x0, y0, x1, y1) em fracao da caixa do
+# numero, na ordem em que aparecem; 'diag' e o pedaco inclinado do 2.
+DIAG = [(.62, .37), (1.05, .53), (1.05, .9), (-.05, .9), (-.05, .55)]
+PECAS = {
+    '2': [(0, .15, .5, .41), (0, 0, 1, .15), (.5, .15, 1, .72), 'diag',
+          (0, .67, .41, 1), (.41, .835, 1, 1)],
+    '0': [(0, 0, 1, .19), (.5, .19, 1, .47), (.5, .47, 1, .81), (0, .81, 1, 1),
+          (0, .515, .5, .81), (0, .19, .5, .515)],
+    '6': [(0, 0, 1, .15), (.5, .15, 1, .30), (0, .15, .5, .29), (0, .29, 1, .605),
+          (0, .605, .5, .79), (.5, .605, 1, .79), (0, .79, 1, 1)],
 }
+# quadro em que cada pedaco aparece, por numero
+POPS = [[8, 13, 19, 23, 26, 31], [64, 69, 75, 78, 82, 86],
+        [119, 124, 130, 134, 137, 142], [174, 180, 185, 189, 192, 195, 197]]
+
+
+def glifo(c, w, h):
+    """Desenha o numero no mesmo formato da referencia (mascara uint8 h x w)."""
+    k = 4; Wd, Hd = w * k, h * k
+    m = np.zeros((Hd, Wd), np.uint8)
+    X = lambda f: int(round(f * Wd)); Y = lambda f: int(round(f * Hd))
+
+    def estadio(img, x0, y0, x1, y1, val):
+        x0, y0, x1, y1 = X(x0), Y(y0), X(x1), Y(y1); rad = (x1 - x0) // 2
+        cv2.rectangle(img, (x0, y0 + rad), (x1, y1 - rad), val, -1)
+        for cx, cy in ((x0 + rad, y0 + rad), (x1 - rad, y1 - rad)):
+            cv2.circle(img, (cx, cy), rad, val, -1)
+    SL, SR = .415, .585
+    if c == '0':
+        estadio(m, 0, 0, 1, 1, 255); estadio(m, SL, .135, SR, .87, 0)
+    elif c == '6':
+        estadio(m, 0, 0, 1, 1, 255)
+        estadio(m, SL, .135, SR, .40, 0)
+        cv2.rectangle(m, (X(.5), Y(.29)), (Wd, Y(.365)), 0, -1)
+        rr = int(Wd * .30); cx, cy = Wd - rr, Y(.365) + rr
+        q = np.zeros_like(m); cv2.rectangle(q, (cx, Y(.365)), (Wd, cy), 255, -1)
+        cv2.circle(q, (cx, cy), rr, 0, -1); m[q > 0] = 0
+        estadio(m, SL, .51, SR, .87, 0)
+    elif c == '2':
+        top = np.zeros_like(m); estadio(top, 0, 0, 1, 1, 255); top[Y(.45):] = 0
+        estadio(top, SL, .135, SR, .6, 0); top[Y(.41):, :X(SR)] = 0
+        pts = np.array([(X(SR), Y(.36)), (X(SR), Y(.425)), (X(.30), Y(.52)), (0, Y(.655)), (0, Hd),
+                        (Wd, Hd), (Wd, Y(.835)), (X(SL), Y(.835)), (X(SL), Y(.715)),
+                        (X(.74), Y(.60)), (Wd, Y(.50)), (Wd, Y(.36))])
+        cv2.fillPoly(m, [pts], 255); m |= top
+        m = cv2.GaussianBlur(m, (0, 0), Wd * .035); m = ((m > 127) * 255).astype(np.uint8)
+    else:
+        raise ValueError('numero nao desenhado: ' + c)
+    m = cv2.GaussianBlur(m, (0, 0), k * .6)
+    return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
+
+
+def pecas_abertura():
+    """Lista de pecas do mosaico: posicao, mascara e quadro em que aparece."""
+    dh = int(H * 0.40); dw = int(dh * 0.405); dw += dw % 2
+    gx, gy = int(dw * .11), int(dh * .045)
+    x0 = (W - 2 * dw - gx) // 2; y0 = (H - 2 * dh - gy) // 2
+    out = []
+    for i, c in enumerate(TEXTO):
+        ox, oy = x0 + (i % 2) * (dw + gx), y0 + (i // 2) * (dh + gy)
+        g = glifo(c, dw, dh).astype(np.float32) / 255
+        for peca, pop in zip(PECAS[c], POPS[i]):
+            sel = np.zeros((dh, dw), np.uint8)
+            if peca == 'diag':
+                pts = np.array([(int(a * dw), int(b * dh)) for a, b in DIAG])
+                cv2.fillPoly(sel, [pts], 1)
+                bx0, by0, bx1, by1 = 0, int(.36 * dh), dw, int(.80 * dh)
+            else:
+                bx0, by0, bx1, by1 = (int(round(peca[0] * dw)), int(round(peca[1] * dh)),
+                                      int(round(peca[2] * dw)), int(round(peca[3] * dh)))
+                sel[by0:by1, bx0:bx1] = 1
+            out.append(dict(x=ox + bx0, y=oy + by0, w=bx1 - bx0, h=by1 - by0, pop=pop,
+                            diag=peca == 'diag', alpha=(g * sel)[by0:by1, bx0:bx1, None]))
+    return out
 
 
 def slots():
@@ -102,85 +168,11 @@ class Clipe:
         return self.ultimo
 
 
-def mascaras_texto(texto):
-    """Mascara de cada caractere (duas linhas) + mapa de 'escrita' para o efeito de entrada."""
-    linhas = [texto[:len(texto) // 2], texto[len(texto) // 2:]] if len(texto) > 2 else [texto]
-    alt = int(H * 0.40) if len(linhas) > 1 else int(H * 0.5)
-    font = ImageFont.truetype(os.path.join(AQUI, 'fonts', 'BebasNeue-Regular.ttf'), 100)
-    # ajusta o tamanho para a altura do digito e para caber na largura
-    b = font.getbbox('0'); tam = int(100 * alt / (b[3] - b[1]))
-    maior = max(linhas, key=len)
-    while True:
-        font = ImageFont.truetype(os.path.join(AQUI, 'fonts', 'BebasNeue-Regular.ttf'), tam)
-        esp = int(tam * 0.045)
-        larg = sum(font.getbbox(c)[2] - font.getbbox(c)[0] for c in maior) + esp * (len(maior) - 1)
-        if larg <= W * 0.86:
-            break
-        tam = int(tam * 0.97)
-    hh = font.getbbox('0')[3] - font.getbbox('0')[1]
-    vao = int(hh * 0.07)
-    y = (H - (hh * len(linhas) + vao * (len(linhas) - 1))) // 2
-    res = []
-    for ln in linhas:
-        ws = [font.getbbox(c) for c in ln]
-        larg = sum(b[2] - b[0] for b in ws) + esp * (len(ln) - 1)
-        x = (W - larg) // 2
-        for c, b in zip(ln, ws):
-            im = Image.new('L', (W, H), 0)
-            ImageDraw.Draw(im).text((x - b[0], y - b[1]), c, font=font, fill=255)
-            m = np.array(im)
-            ys, xs = np.where(m > 0)
-            box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-            res.append(dict(masc=m, box=box, ordem=ordem_escrita(m, box, c)))
-            x += b[2] - b[0] + esp
-        y += hh + vao
-    return res
-
-
-def ordem_escrita(m, box, c):
-    """Distancia ao longo do traco a partir do ponto onde a 'caneta' comeca (0..1)."""
-    k = 4
-    x0, y0, x1, y1 = box
-    sm = cv2.resize(m[y0:y1, x0:x1], ((x1 - x0) // k, (y1 - y0) // k), interpolation=cv2.INTER_AREA) > 127
-    hh, ww = sm.shape
-    ys, xs = np.where(sm)
-    if c in '23':                       # comeca na ponta esquerda do arco de cima
-        cand = [(y, x) for y, x in zip(ys, xs) if y < hh * 0.35]
-        seed = min(cand, key=lambda p: (p[1], -p[0]))
-    elif c in '0oO8':                   # comeca no topo e gira no sentido horario
-        seed = (ys.min(), ww // 2)
-        sm[:hh // 2, ww // 2 - 1] = False
-    elif c in '6':                      # comeca na ponta de cima, a direita
-        cand = [(y, x) for y, x in zip(ys, xs) if y < hh * 0.4]
-        seed = max(cand, key=lambda p: (p[1], p[0]))
-    else:                               # padrao: de cima para baixo
-        seed = (ys.min(), xs[ys.argmin()])
-    seed = min(zip(ys, xs), key=lambda p: (p[0] - seed[0]) ** 2 + (p[1] - seed[1]) ** 2) if not sm[seed] else seed
-    dist = np.full(sm.shape, -1, np.int32); dist[seed] = 0
-    fila = [seed]
-    while fila:
-        nova = []
-        for y, x in fila:
-            d = dist[y, x] + 1
-            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                yy, xx = y + dy, x + dx
-                if 0 <= yy < hh and 0 <= xx < ww and sm[yy, xx] and dist[yy, xx] < 0:
-                    dist[yy, xx] = d; nova.append((yy, xx))
-        fila = nova
-    d = dist.astype(np.float32); mx = d.max()
-    d[d < 0] = mx
-    d = cv2.resize(d / mx, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
-    full = np.ones((H, W), np.float32)
-    full[y0:y1, x0:x1] = d
-    return full
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pasta')
     ap.add_argument('-o', '--saida', default=os.path.join(AQUI, 'saida', 'video_final.mp4'))
     ap.add_argument('--plano', default=os.path.join(AQUI, 'plano.json'))
-    ap.add_argument('--texto', default='2026')
     ap.add_argument('--novo-plano', action='store_true', help='ignora o plano.json existente')
     a = ap.parse_args()
 
@@ -195,7 +187,7 @@ def main():
             print('! ignorado (nao consegui ler):', p)
     arqs = [p for p in arqs if p in info]
     sl = slots()
-    n_mos = sum(N_MOSAICO[i % 4] for i in range(len(a.texto)))
+    pecas = pecas_abertura(); n_mos = len(pecas)
     print(f'{len(arqs)} clipes lidos | {len(sl)} cortes no corpo | {n_mos} quadros no mosaico')
     if len(arqs) < len(sl):
         sys.exit(f'Faltam clipes: preciso de {len(sl)} e achei {len(arqs)}.')
@@ -237,18 +229,14 @@ def main():
     print('preparando clipes...')
     for s, c in zip(sl, plano['corpo']):
         s['arq'] = prep(c, (s['fim'] - s['ini']) / FPS, W, H, f"c{s['n']:02d}")
-    txt = mascaras_texto(a.texto)
-    tiles = []; k = 0
-    for i, t in enumerate(txt):
-        n = N_MOSAICO[i % 4]
-        x0, y0, x1, y1 = t['box']
-        for fx, fy, fw, fh in LAYOUT[n]:
-            item = plano['mosaico'][k % len(plano['mosaico'])]; k += 1
-            tx, ty = int(x0 + fx * (x1 - x0)), int(y0 + fy * (y1 - y0))
-            tw, th = int(np.ceil(fw * (x1 - x0))), int(np.ceil(fh * (y1 - y0)))
-            tw += tw % 2; th += th % 2
-            arq = prep(item, INTRO_FIM / FPS, tw, th, f'm{k:02d}')
-            tiles.append(dict(dig=i, x=tx, y=ty, w=tw, h=th, clip=Clipe(arq, loop=True)))
+    for k, t in enumerate(pecas):
+        item = plano['mosaico'][k % len(plano['mosaico'])]
+        if t['diag']:        # o video entra inclinado, como na referencia
+            lado = int(np.hypot(t['w'], t['h'])); lado += lado % 2
+            arq = prep(item, INTRO_FIM / FPS, lado, lado, f'm{k + 1:02d}')
+        else:
+            arq = prep(item, INTRO_FIM / FPS, t['w'] + t['w'] % 2, t['h'] + t['h'] % 2, f'm{k + 1:02d}')
+        t['clip'] = Clipe(arq, loop=True)
 
     enc = subprocess.Popen(
         ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}',
@@ -265,20 +253,19 @@ def main():
     for f in range(TOTAL):
         if f < INTRO_FIM:
             fr = np.zeros((H, W, 3), np.float32)
-            mosaico = np.zeros((H, W, 3), np.uint8)
-            for t in tiles:
+            for t in pecas:
                 q = t['clip'].prox()
-                if q is not None:
-                    hh = min(t['h'], H - t['y']); ww = min(t['w'], W - t['x'])
-                    mosaico[t['y']:t['y'] + hh, t['x']:t['x'] + ww] = q[:hh, :ww]
-            for i, t in enumerate(txt):
-                p = (f - REVEAL[i % 4] - (i // 4) * 0) / REVEAL_DUR
-                if p <= 0:
+                if f < t['pop'] or q is None:
                     continue
-                p = min(p, 1.0); p = 1 - (1 - p) ** 2          # desacelera no fim
-                vis = np.clip((p * 1.08 - t['ordem']) / 0.06, 0, 1) if p < 1 else 1.0
-                alpha = (t['masc'].astype(np.float32) / 255) * vis
-                fr += mosaico * alpha[..., None]
+                if t['diag']:
+                    L = q.shape[0]
+                    M = cv2.getRotationMatrix2D((L / 2, L / 2), 35, 1.0)
+                    q = cv2.warpAffine(q, M, (L, L))
+                    q = q[(L - t['h']) // 2:(L - t['h']) // 2 + t['h'], (L - t['w']) // 2:(L - t['w']) // 2 + t['w']]
+                else:
+                    q = q[:t['h'], :t['w']]
+                reg = fr[t['y']:t['y'] + t['h'], t['x']:t['x'] + t['w']]
+                reg[:] = reg * (1 - t['alpha']) + q * t['alpha']
             fr = np.clip(fr, 0, 255).astype(np.uint8)
         elif f >= FIM:
             fr = np.zeros((H, W, 3), np.uint8)
