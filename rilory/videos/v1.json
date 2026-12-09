@@ -34,14 +34,6 @@
    "to": "o resto",
    "src": "stock:v1_pinch.mp4",
    "ss": 0.8
-  },
-  {
-   "take": 2,
-   "from": "vai direto",
-   "to": "de gordura",
-   "src": "stock:v1_inject.mp4",
-   "ss": 6,
-   "cropx": 0.544
   }
  ]
 }

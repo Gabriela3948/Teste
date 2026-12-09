@@ -58,7 +58,25 @@ def speech(e,gap,lo,hi):
     for x in m:
         if out and x[0]-out[-1][1]<gap: out[-1][1]=x[1]
         else: out.append(x)
-    return out
+    i=0
+    while i<len(out)-1:  # trecho curtinho isolado junta com o seguinte (evita corte picado)
+        if out[i][1]-out[i][0]<0.9 and out[i+1][0]-out[i][1]<1.0: out[i][1]=out[i+1][1]; del out[i+1]
+        else: i+=1
+    return out,thr
+def facepos(px):
+    """posição do rosto no take (para o zoom aproximar nele)"""
+    import cv2
+    cc=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml'); cap=cv2.VideoCapture(px)
+    n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); fs=[]
+    for k in range(1,8):
+        cap.set(cv2.CAP_PROP_POS_FRAMES,int(n*k/8)); ok,fr=cap.read()
+        if not ok: continue
+        g=cv2.cvtColor(cv2.resize(fr,(540,960)),cv2.COLOR_BGR2GRAY)
+        r=cc.detectMultiScale(g,1.1,6,minSize=(70,70))
+        if len(r): x,y,w,h=max(r,key=lambda q:q[2]*q[3]); fs.append((x+w/2,y+h/2,w))
+    if not fs: return '50% 36%',0.14
+    x,y,w=[float(np.median([f[i] for f in fs])) for i in range(3)]
+    return f'{x/5.4:.0f}% {y/9.6:.0f}%', (0.09 if w>230 else 0.13 if w>170 else 0.17)
 def align(words,text):
     """transfere tempos do whisper para o texto corrigido"""
     tw=text.split(); a=[norm(w[2]) for w in words]; b=[norm(w) for w in tw]
@@ -107,57 +125,88 @@ def main(cfgp):
         if 'from' in tk: words=[w for w in words if w[0]>=tk['from']]
         if 'to' in tk: words=[w for w in words if w[1]<=tk['to']]
         ws=align(words,tk['text']) if tk.get('text') else [[a,b,c.strip()] for a,b,c in words]
-        ivs=speech(rms(src),GAP,ws[0][0]+0.2,ws[-1][1]+0.1)
+        e0=rms(src); ivs,thr=speech(e0,GAP,ws[0][0]+0.2,ws[-1][1]+0.1); hold={}
         groups=[[] for _ in ivs]
         for w in ws:  # cada palavra vai para o trecho de fala mais próximo
             mid=(w[0]+w[1])/2
             k=min(range(len(ivs)),key=lambda i:0 if ivs[i][0]<=mid<=ivs[i][1] else min(abs(mid-ivs[i][0]),abs(mid-ivs[i][1])))
             groups[k].append(w)
+        for br in tk.get('breaks',[]):  # corte forçado depois de uma frase, com respiro (hold) para a cena
+            w=ws[find(ws,br['after'],True)]
+            k=next(i for i,g in enumerate(groups) if any(x is w for x in g)); g=groups[k]; j=next(i for i,x in enumerate(g) if x is w)
+            if j==len(g)-1: hold[id(w)]=br.get('hold',0); continue
+            lo=int((w[1]-0.18)*100); hi=int((g[j+1][0]+0.18)*100); m=lo+int(np.argmin(e0[lo:hi]))
+            l=m
+            while l>lo-30 and e0[l-1]<=thr: l-=1
+            r=m
+            while r<hi+30 and e0[r]<=thr: r+=1
+            iv=ivs[k]; ivs[k:k+1]=[[iv[0],l/100],[r/100,iv[1]]]; groups[k:k+1]=[g[:j+1],g[j+1:]]; hold[id(w)]=br.get('hold',0)
+        fp,fa=(tk['face'],tk.get('amp',0.16)) if 'face' in tk else facepos(px)
         tmap=[]; sub=0
         for iv,g in zip(ivs,groups):
             if not g: continue
             s=max(0,iv[0]-PRE); en=min(iv[1]+POST,d-0.02)
-            inF=round(s*FPS); nF=max(1,round((en-s)*FPS)); st=round(T*FPS)
-            segs.append(dict(src=f'{vid}/t{ti}.mp4',take=ti,sub=sub,inF=inF,durF=nF,startF=st,srcF=round(d*FPS),
-                             face=tk.get('face',cfg.get('origin','50% 36%')),amp=tk.get('amp',0.16)))
-            sub+=1; off=st/FPS-inF/FPS
+            inF=round(s*FPS); nF=max(1,round((en-s)*FPS)); st=round(T*FPS); hF=round(hold.get(id(g[-1]),0)*FPS)
+            seg=dict(src=f'{vid}/t{ti}.mp4',take=ti,sub=sub,inF=inF,durF=nF,holdF=hF,startF=st,srcF=round(d*FPS),face=fp,amp=tk.get('amp',fa),mode='x')
+            segs.append(seg); sub+=1; off=st/FPS-inF/FPS
             for c in chunk(g,cfg.get('maxc',30)):
                 cs=max(st,round((c[0][0]+off)*FPS)); ce=min(st+nF,round((c[-1][1]+off)*FPS))
                 caps.append(dict(startF=cs,endF=max(ce,cs+6),text=clean(' '.join(x[2] for x in c))))
-            tmap.append((g,off)); T=(st+nF)/FPS
+            tmap.append((g,off,seg)); T=(st+nF+hF)/FPS
         takeinfo.append((ws,tmap))
-    def tl(ti,idx,end=False):
+    def tl(ti,idx,end=False,snap=False):
         ws,tmap=takeinfo[ti]; w=ws[idx]
-        for g,off in tmap:
-            if any(x is w for x in g): return (w[1] if end else w[0])+off
+        for g,off,seg in tmap:
+            if any(x is w for x in g):
+                if snap and not end and g[0] is w: return seg['startF']/FPS,True
+                if snap and end and g[-1] is w: return (seg['startF']+seg['durF']+seg['holdF'])/FPS,True
+                t=(w[1] if end else w[0])+off
+                return (t,False) if snap else t
     for i,c in enumerate(caps):  # legendas contíguas, sem sobreposição
         nxt=caps[i+1]['startF'] if i+1<len(caps) else round(T*FPS)
-        c['startF']=max(0,c['startF']-1); c['endF']=min(nxt,max(c['endF']+4,c['startF']+12)) if nxt-c['endF']>8 else nxt
+        c['endF']=min(nxt,max(c['endF']+4,c['startF']+12)) if nxt-c['endF']>8 else nxt
+    total=round(T*FPS)+cfg.get('tailF',4); raw=[]
     for bi,b in enumerate(cfg.get('broll',[])):
         ws=takeinfo[b['take']][0]
-        s=tl(b['take'],find(ws,b['from'])); en=tl(b['take'],find(ws,b['to'],True),True)+b.get('pad',0.1)
+        s,sn=tl(b['take'],find(ws,b['from']),snap=True); en,en_sn=tl(b['take'],find(ws,b['to'],True),True,snap=True)
+        if not en_sn: en+=b.get('pad',0.1)
         kind,name=b['src'].split(':',1); ext=os.path.splitext(name)[1].lower()
         sp={'stock':'STOCK','net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS','vid':'VÍDEOS'}[kind]
         srcp=os.path.join(RAW,sp,name); isv=ext in ('.mp4','.mov')
-        dst=f'b{bi}'+('.mp4' if isv else ext)
-        if isv: vproxy(srcp,os.path.join(pub,dst),ss=b.get('ss',0),t=en-s+0.6,audio=False,grade=b.get('grade',"eq=brightness=0.02:contrast=1.04:saturation=1.08"),cropx=b.get('cropx',0.5))
-        else: raise SystemExit('b-roll em tela cheia deve ser vídeo (fotos só em cards): '+name)
-        broll.append(dict(startF=round(s*FPS),endF=round(en*FPS),src=f'{vid}/{dst}',video=isv,pos=b.get('pos','50% 50%'),zoom=b.get('zoom',[1.04,1.12])))
+        dst=f'b{bi}.mp4'
+        if not isv: raise SystemExit('b-roll em tela cheia deve ser vídeo (fotos só em cards): '+name)
+        vproxy(srcp,os.path.join(pub,dst),ss=b.get('ss',0),t=en-s+0.8,audio=False,grade=b.get('grade',"eq=brightness=0.02:contrast=1.04:saturation=1.08"),cropx=b.get('cropx',0.5))
+        raw.append((round(s*FPS),round(en*FPS),sn,en_sn))
+        broll.append(dict(startF=round(s*FPS),endF=round(en*FPS),src=f'{vid}/{dst}',video=True,pos=b.get('pos','50% 50%'),origin=b.get('origin','50% 50%'),zoom=b.get('zoom',[1.04,1.12]),fadeIn=6,fadeOut=6))
+    for sg in segs:  # trechos só de narração (cobertos por vídeo de apoio) não mostram o rosto
+        a0=sg['startF']; a1=a0+sg['durF']+sg['holdF']
+        if any(r[0]<=a0 and r[1]>=a1 for r in raw): sg['mode']='hidden'
+        elif any(r[0]==a0 and r[2] for r in raw): sg['mode']='late'
+    for (s0,e0_,sn,esn),b in zip(raw,broll):
+        if sn:
+            if s0<=0: b['fadeIn']=0
+            else: b['startF']=s0-3
+        if esn:
+            b['endF']=e0_+3
+            if any(r[0]==e0_ for r in raw): b['fadeOut']=0
+            elif e0_>=round(T*FPS): b['fadeOut']=0; b['endF']=total
+            else:
+                for sg in segs:
+                    if sg['startF']==e0_ and sg['mode']=='x': sg['mode']='cut'
     cards=[]
     for ci,c in enumerate(cfg.get('cards',[])):  # imagens em cards na parte de baixo, com ela na tela
         ws=takeinfo[c['take']][0]; items=[]
         for ii,it in enumerate(c['items']):
             kind,name=it['src'].split(':',1); dst=f'c{ci}_{ii}'+os.path.splitext(name)[1].lower()
-            shutil.copy(os.path.join(RAW,{'stock':'STOCK','net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS'}[kind],name),os.path.join(pub,dst))
-            items.append(dict(atF=round(tl(c['take'],find(ws,it['at']))*FPS)-2,src=f'{vid}/{dst}'))
+            shutil.copy(os.path.join(RAW,{'stock':'STOCK','net':'BANCO DE IMAGENS NET','bank':'BANCO DE IMAGENS E VÍDEOS DE PROCEDIMENTOS','vid5':'VÍDEOS/TAKES SOLTOS/VÍDEO 5'}[kind],name),os.path.join(pub,dst))
+            items.append(dict(atF=max(0,round(tl(c['take'],find(ws,it['at']))*FPS)-2),src=f'{vid}/{dst}'))
         endF=round((tl(c['take'],find(ws,c['until'],True),True)+c.get('hold',0.25))*FPS)
-        cards.append(dict(startF=items[0]['atF'],endF=endF,items=items,top=c.get('top',1310)))
+        cards.append(dict(startF=items[0]['atF'],endF=endF,items=items,top=c.get('top',1310),w=c.get('w',228),left=c.get('left')))
         for cap in caps:
             if items[0]['atF']-10<=cap['startF']<endF: cap['top']=c.get('capTop','62.2%')
     mdst=os.path.join(pub,'music.m4a')
     if not os.path.exists(mdst): run(['ffmpeg','-v','error','-y','-i',os.path.join(MUSIC,cfg['music']),'-af','loudnorm=I=-16:TP=-1.5','-c:a','aac','-b:a','192k',mdst])
-    total=round(T*FPS)+cfg.get('tailF',4)
-    out=dict(id=vid,fps=FPS,totalF=total,segs=segs,caps=caps,broll=broll,cards=cards,music=f'{vid}/music.m4a',musicVol=cfg.get('musicVol',0.15),origin=cfg.get('origin','50% 36%'))
+    out=dict(id=vid,fps=FPS,totalF=total,segs=segs,caps=caps,broll=broll,cards=cards,music=f'{vid}/music.m4a',musicVol=cfg.get('musicVol',0.27),origin=cfg.get('origin','50% 36%'))
     os.makedirs(os.path.join(ROOT,'src','data'),exist_ok=True)
     json.dump(out,open(os.path.join(ROOT,'src','data',vid+'.json'),'w'),ensure_ascii=False,indent=1)
     print(vid,'dur',round(total/FPS,1),'segs',len(segs),'caps',len(caps),'broll',len(broll))

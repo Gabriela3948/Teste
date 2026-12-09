@@ -17,25 +17,15 @@
  ],
  "broll": [
   {
-   "take": 0,
-   "from": "tudo isso",
-   "to": "microagulhamento",
-   "src": "bank:IMG_7541.MP4",
-   "ss": 5
-  },
-  {
    "take": 1,
    "from": "nós fazemos",
-   "to": "na pele",
-   "src": "bank:IMG_7542.MP4",
-   "ss": 8
-  },
-  {
-   "take": 2,
-   "from": "com menos",
-   "to": "fechados",
-   "src": "bank:IMG_7541.MP4",
-   "ss": 28
+   "to": "renovando",
+   "src": "vid:TAKES SOLTOS/VÍDEO 7/IMG_9285.mov",
+   "ss": 1.0,
+   "zoom": [
+    1.0,
+    1.08
+   ]
   }
  ],
  "cards": [

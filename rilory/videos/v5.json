@@ -23,5 +23,22 @@
    "src": "bank:IMG_2384.MP4",
    "ss": 1.5
   }
+ ],
+ "cards": [
+  {
+   "take": 0,
+   "top": 1010,
+   "left": 60,
+   "w": 300,
+   "capTop": "77%",
+   "until": "no colar",
+   "hold": 0.2,
+   "items": [
+    {
+     "at": "aquela",
+     "src": "vid5:IMG_2942.JPG"
+    }
+   ]
+  }
  ]
 }

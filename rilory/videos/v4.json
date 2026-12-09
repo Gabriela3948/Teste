@@ -28,18 +28,15 @@
    "ss": 2
   },
   {
-   "take": 1,
-   "from": "o folículo vai",
-   "to": "mais fino",
-   "src": "vid:TAKES SOLTOS/VÍDEO 4/IMG_9919.MOV",
-   "ss": 3
-  },
-  {
    "take": 2,
-   "from": "a gente leva",
-   "to": "cabeludo",
+   "from": "no tratamento",
+   "to": "mais forte",
    "src": "vid:TAKES SOLTOS/VÍDEO 4/IMG_9919.MOV",
-   "ss": 20
+   "ss": 18,
+   "zoom": [
+    1.0,
+    1.08
+   ]
   }
  ]
 }

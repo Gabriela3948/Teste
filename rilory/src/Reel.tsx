@@ -18,7 +18,8 @@ const Seg: React.FC<{s: any; i: number; period: number}> = ({s, i, period}) => {
   const t = f - XF;
   const wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * (s.startF + t)) / period);
   const scale = 1 + (s.sub % 2) * PUNCH + s.amp * wave;
-  const opacity = i === 0 ? 1 : interpolate(t, [-XF, 0], [0, 1], clamp);
+  const opacity = i === 0 || s.mode === 'cut' ? 1 : s.mode === 'late' ? (t >= XF ? 1 : 0) : interpolate(t, [-XF, 0], [0, 1], clamp);
+  if (s.mode === 'hidden') return null;
   return (
     <AbsoluteFill style={{opacity}}>
       <OffthreadVideo muted src={staticFile(s.src)} startFrom={Math.max(0, s.inF - XF)}
@@ -30,11 +31,11 @@ const Seg: React.FC<{s: any; i: number; period: number}> = ({s, i, period}) => {
 const Broll: React.FC<{b: any}> = ({b}) => {
   const f = useCurrentFrame();
   const n = b.endF - b.startF;
-  const opacity = Math.min(interpolate(f, [0, 6], [0, 1], clamp), interpolate(f, [n - 6, n], [1, 0], clamp));
+  const opacity = Math.min(b.fadeIn ? interpolate(f, [0, b.fadeIn], [0, 1], clamp) : 1, b.fadeOut ? interpolate(f, [n - b.fadeOut, n], [1, 0], clamp) : 1);
   const scale = interpolate(f, [0, n], b.zoom, clamp);
-  const st: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.pos, transform: `scale(${scale})`, filter: 'brightness(1.03) saturate(1.05)'};
+  const st: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.pos, transform: `scale(${scale})`, transformOrigin: b.origin, filter: 'brightness(1.03) saturate(1.05)'};
   return (
-    <AbsoluteFill style={{opacity, backgroundColor: '#000'}}>
+    <AbsoluteFill style={{opacity}}>
       {b.video ? <OffthreadVideo muted src={staticFile(b.src)} style={st} /> : <Img src={staticFile(b.src)} style={st} />}
     </AbsoluteFill>
   );
@@ -44,9 +45,9 @@ const Cards: React.FC<{c: any}> = ({c}) => {
   const f = useCurrentFrame(); // relativo a c.startF
   const n = c.endF - c.startF;
   const out = interpolate(f, [n - 7, n], [1, 0], clamp);
-  const W = 228, G = 18, total = c.items.length * W + (c.items.length - 1) * G;
+  const W = c.w || 228, G = 18, total = c.items.length * W + (c.items.length - 1) * G;
   return (
-    <div style={{position: 'absolute', top: c.top, left: (1080 - total) / 2, display: 'flex', gap: G, opacity: out}}>
+    <div style={{position: 'absolute', top: c.top, left: c.left ?? (1080 - total) / 2, display: 'flex', gap: G, opacity: out}}>
       {c.items.map((it: any, i: number) => {
         const t = f - (it.atF - c.startF);
         const p = interpolate(t, [0, 9], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.4))});
@@ -85,7 +86,7 @@ export const Reel: React.FC<{d: any}> = ({d}) => {
         const isLast = i === d.segs.length - 1;
         const tail = isLast ? d.totalF - (s.startF + s.durF) : XF;
         const avail = s.srcF - s.inF - s.durF;
-        const dur = s.durF + XF + Math.max(0, Math.min(tail, avail - 1));
+        const dur = s.durF + XF + Math.max(0, Math.min(Math.max(tail, (s.holdF || 0) + XF), avail - 1));
         return (
           <Sequence key={i} from={s.startF - XF} durationInFrames={dur}>
             <Seg s={s} i={i} period={period} />

@@ -21,18 +21,22 @@
  ],
  "broll": [
   {
+   "take": 0,
+   "from": "relaxe",
+   "to": "ali",
+   "src": "vid:TAKES SOLTOS/VÍDEO 3/IMG_2908.MOV",
+   "ss": 0.3,
+   "zoom": [
+    1.0,
+    1.08
+   ]
+  },
+  {
    "take": 2,
    "from": "a pele para",
    "to": "suavizando",
    "src": "bank:IMG_1371.MP4",
    "ss": 27
-  },
-  {
-   "take": 2,
-   "from": "mais fácil",
-   "to": "funda",
-   "src": "vid:TAKES SOLTOS/VÍDEO 3/IMG_2908.MOV",
-   "ss": 3.2
   }
  ]
 }

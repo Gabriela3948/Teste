@@ -8,7 +8,21 @@
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 2/IMG_2898.MOV",
-   "text": "De tanto franzir pra ler, pra olhar o celular, pra se proteger do sol, o músculo fica forte e o rosto passa uma expressão que não é a sua."
+   "text": "De tanto franzir pra ler, pra olhar o celular, pra se proteger do sol, o músculo fica forte e o rosto passa uma expressão que não é a sua.",
+   "breaks": [
+    {
+     "after": "pra ler",
+     "hold": 0.9
+    },
+    {
+     "after": "o celular",
+     "hold": 0.9
+    },
+    {
+     "after": "do sol",
+     "hold": 0.5
+    }
+   ]
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 2/IMG_2904.MOV",
@@ -23,32 +37,35 @@
   {
    "take": 1,
    "from": "de tanto",
-   "to": "ler",
+   "to": "pra ler",
    "src": "vid:TAKES SOLTOS/VÍDEO 2/IMG_2894.MOV",
-   "ss": 0.4,
-   "pad": 0.0
+   "ss": 0.3
   },
   {
    "take": 1,
    "from": "pra olhar",
-   "to": "celular",
+   "to": "o celular",
    "src": "vid:TAKES SOLTOS/VÍDEO 2/IMG_2895.MOV",
-   "ss": 0.4,
-   "pad": 0.0
+   "ss": 0.3
   },
   {
    "take": 1,
    "from": "pra se",
-   "to": "sol",
+   "to": "do sol",
    "src": "vid:TAKES SOLTOS/VÍDEO 2/IMG_2896.MOV",
-   "ss": 0.3
+   "ss": 0.2
   },
   {
    "take": 2,
    "from": "a gente relaxa",
    "to": "vincar",
-   "src": "bank:IMG_1371.MP4",
-   "ss": 12
+   "src": "vid:TAKES SOLTOS/VÍDEO 2/9AEA42DB-34F8-4212-B3B0-E7B2AC8B2C56.MOV",
+   "ss": 10,
+   "origin": "18% 72%",
+   "zoom": [
+    1.75,
+    1.9
+   ]
   }
  ]
 }
