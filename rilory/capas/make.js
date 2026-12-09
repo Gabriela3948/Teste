@@ -5,7 +5,7 @@ const IV = S + '/raw/IDENTIDADE VISUAL/';
 const b64 = (p) => fs.readFileSync(p).toString('base64');
 const C = [
   {n: 'CAPA 1 - Enzimas gordura localizada', img: 'v1_3.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Aquela', h: ['GORDURA', 'LOCALIZADA'], pill: 'que <b>não sai</b> com dieta nem treino'},
-  {n: 'CAPA 2 - Botox ruga entre as sobrancelhas', img: 'v2_5.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Vivem perguntando se você', h: ['ESTÁ BRAVA?'], pill: 'a culpa pode ser <b>dessa ruguinha</b>'},
+  {n: 'CAPA 2 - Botox ruga entre as sobrancelhas', img: 'v2n_168.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Vivem perguntando se você', h: ['ESTÁ BRAVA?'], pill: 'a culpa pode ser <b>dessa ruguinha</b>'},
   {n: 'CAPA 3 - Botox linhas da testa', img: 'v3_5.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Aquela', h: ['RUGUINHA', 'NA TESTA'], pill: 'que <b>não some</b> nem com o rosto relaxado'},
   {n: 'CAPA 4 - Tratamento capilar queda', img: 'v4_3.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Seu cabelo está', h: ['CAINDO', 'DEMAIS?'], pill: 'não espere <b>a fase passar</b>'},
   {n: 'CAPA 5 - Acrocordon jato de plasma', img: 'v5_4.jpg', pos: '50% 0%', zoom: 1.0, pre: 'Aquela bolinha de pele', h: ['TEM NOME'], pill: 'e dá pra tirar <b>sem corte e sem ponto</b>'},
@@ -30,7 +30,7 @@ const html = (c) => `<html><head><style>
 <div class="logo"><div><img src="data:image/png;base64,${b64(IV + 'LOGOMARCA.png')}"></div></div>
 <div class="t"><div class="pre">${c.pre}</div>${c.h.map((x) => `<div class="h">${x}</div>`).join('')}<div class="pill">${c.pill}</div></div>
 <div class="by">DRA. RÍLORY GOULART</div>
-<script>document.fonts.ready.then(()=>{let s=190;const hs=[...document.querySelectorAll('.h')];const fit=()=>hs.every(h=>h.scrollWidth<=900);hs.forEach(h=>h.style.fontSize=s+'px');while(!fit()&&s>60){s-=2;hs.forEach(h=>h.style.fontSize=s+'px')}s=Math.min(s,168);hs.forEach(h=>h.style.fontSize=s+'px');document.title='ok'})</script></body></html>`;
+<script>document.fonts.ready.then(()=>{let s=190;const hs=[...document.querySelectorAll('.h')];const fit=()=>hs.every(h=>h.scrollWidth<=810);hs.forEach(h=>h.style.fontSize=s+'px');while(!fit()&&s>60){s-=2;hs.forEach(h=>h.style.fontSize=s+'px')}s=Math.min(s,148);hs.forEach(h=>h.style.fontSize=s+'px');document.title='ok'})</script></body></html>`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1080, height: 1920}, deviceScaleFactor: 1});
   const out = path.join(__dirname, '..', 'entrega', 'CAPAS');
