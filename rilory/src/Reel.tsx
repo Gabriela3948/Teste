@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing, continueRender, delayRender} from 'remotion';
 
-const XF = 5; // frames de fusão entre cortes (sem corte seco)
+const XF = 3; // frames de fusão entre cortes (sem corte seco)
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ease = Easing.inOut(Easing.cubic);
 
@@ -11,21 +11,18 @@ if (typeof document !== 'undefined') {
   f.load().then((x) => { (document as any).fonts.add(x); continueRender(fontHandle); }).catch(() => continueRender(fontHandle));
 }
 
-// zoom leve alternado: in lento / out lento, com rampa suave a partir do zoom do corte anterior
-const zoomOf = (i: number): [number, number] => (i % 2 === 0 ? [1.0, 1.06] : [1.15, 1.09]);
-
-const Seg: React.FC<{s: any; i: number; prevEnd: number; origin: string; isLast: boolean}> = ({s, i, prevEnd, origin, isLast}) => {
+// zoom contínuo e lento: aproxima do rosto e afasta, em onda suave ao longo do vídeo todo
+const PUNCH = 0.07; // trechos do mesmo take alternam um leve punch-in para o corte não "pular"
+const Seg: React.FC<{s: any; i: number; period: number}> = ({s, i, period}) => {
   const f = useCurrentFrame(); // relativo ao início da sequência (startF - XF)
   const t = f - XF;
-  const [z0, z1] = zoomOf(i);
-  const drift = interpolate(t, [0, s.durF], [z0, z1], {extrapolateLeft: 'clamp', extrapolateRight: 'extend'});
-  const ramp = i === 0 ? 1 : interpolate(t, [-XF, 9], [0, 1], {...clamp, easing: ease});
-  const scale = prevEnd + (drift - prevEnd) * ramp;
+  const wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * (s.startF + t)) / period);
+  const scale = 1 + (s.sub % 2) * PUNCH + s.amp * wave;
   const opacity = i === 0 ? 1 : interpolate(t, [-XF, 0], [0, 1], clamp);
   return (
     <AbsoluteFill style={{opacity}}>
       <OffthreadVideo muted src={staticFile(s.src)} startFrom={Math.max(0, s.inF - XF)}
-        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${scale})`, transformOrigin: origin}} />
+        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${scale})`, transformOrigin: s.face}} />
     </AbsoluteFill>
   );
 };
@@ -79,11 +76,9 @@ const Caption: React.FC<{c: any}> = ({c}) => {
 
 export const Reel: React.FC<{d: any}> = ({d}) => {
   const frame = useCurrentFrame();
-  const ends: number[] = [];
-  d.segs.forEach((s: any, i: number) => ends.push(zoomOf(i)[1]));
+  const period = d.totalF / (Math.max(1, Math.round(d.totalF / 270)) + 0.5); // termina aproximado no CTA
   const speechEnd = d.segs[d.segs.length - 1].startF + d.segs[d.segs.length - 1].durF;
-  const musicVol = (f: number) => d.musicVol * Math.min(interpolate(f, [0, 20], [0, 1], clamp), interpolate(f, [d.totalF - 22, d.totalF], [1, 0], clamp))
-    * interpolate(f, [speechEnd - 5, speechEnd + 8], [1, 1.9], clamp);
+  const musicVol = (f: number) => d.musicVol * Math.min(interpolate(f, [0, 20], [0, 1], clamp), interpolate(f, [d.totalF - 12, d.totalF], [1, 0], clamp));
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {d.segs.map((s: any, i: number) => {
@@ -93,14 +88,14 @@ export const Reel: React.FC<{d: any}> = ({d}) => {
         const dur = s.durF + XF + Math.max(0, Math.min(tail, avail - 1));
         return (
           <Sequence key={i} from={s.startF - XF} durationInFrames={dur}>
-            <Seg s={s} i={i} prevEnd={i ? ends[i - 1] : 1} origin={d.origin} isLast={isLast} />
+            <Seg s={s} i={i} period={period} />
           </Sequence>
         );
       })}
       {d.segs.map((s: any, i: number) => (
         <Sequence key={'a' + i} from={s.startF} durationInFrames={s.durF}>
           <Audio src={staticFile(s.src)} startFrom={s.inF} endAt={s.inF + s.durF}
-            volume={(f) => Math.min(interpolate(f, [0, 2], [0, 1], clamp), interpolate(f, [s.durF - 3, s.durF], [1, 0], clamp))} />
+            volume={(f) => Math.min(interpolate(f, [0, 2], [0, 1], clamp), interpolate(f, [s.durF - 2, s.durF], [1, 0], clamp))} />
         </Sequence>
       ))}
       {d.broll.map((b: any, i: number) => (

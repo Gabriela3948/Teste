@@ -4,19 +4,27 @@
  "takes": [
   {
    "file": "TAKES SOLTOS/VÍDEO 1/IMG_2866.MOV",
-   "text": "Barriga, flanco, braço, culote, tem sempre uma parte do corpo que não acompanha o resto. Você treina, come bem, perde medidas em todo lugar e ela continua do mesmo jeito."
+   "text": "Barriga, flanco, braço, culote, tem sempre uma parte do corpo que não acompanha o resto. Você treina, come bem, perde medidas em todo lugar e ela continua do mesmo jeito.",
+   "face": "54% 34%",
+   "amp": 0.18
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 1/IMG_2869.MOV",
-   "text": "Isso acontece porque a gordura localizada é mais resistente e tem pouca circulação. Então responde muito menos à dieta e ao exercício físico, é a parte que o corpo queima por último."
+   "text": "Isso acontece porque a gordura localizada é mais resistente e tem pouca circulação. Então responde muito menos à dieta e ao exercício físico, é a parte que o corpo queima por último.",
+   "face": "48% 40%",
+   "amp": 0.09
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 1/IMG_2875.MOV",
-   "text": "A aplicação de enzimas vai direto nessa região, quebra a célula de gordura e o corpo vai eliminando a cada sessão."
+   "text": "A aplicação de enzimas vai direto nessa região, quebra a célula de gordura e o corpo vai eliminando a cada sessão.",
+   "face": "44% 34%",
+   "amp": 0.18
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 1/IMG_2885.MOV",
-   "text": "Só falta aquela parte pra você se sentir bem no espelho? A aplicação de enzimas é pra você."
+   "text": "Só falta aquela parte pra você se sentir bem no espelho? A aplicação de enzimas é pra você.",
+   "face": "56% 34%",
+   "amp": 0.18
   }
  ],
  "broll": [

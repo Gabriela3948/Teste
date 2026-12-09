@@ -9,8 +9,10 @@ TR=os.environ.get('TR','/tmp/claude-0/s/912527798790/scratchpad/tr')
 MUSIC=os.environ.get('MUSIC','/tmp/claude-0/s/912527798790/scratchpad/music')
 FPS=30
 GRADE="eq=brightness=0.035:contrast=1.07:saturation=1.16:gamma=1.05,unsharp=5:5:0.55:5:5:0.0"
-VOICE=("highpass=f=85,afftdn=nr=12:nf=-45,equalizer=f=230:t=q:w=1:g=-2,equalizer=f=4200:t=q:w=1.2:g=3,"
-       "acompressor=threshold=-21dB:ratio=3:attack=8:release=120:makeup=3,loudnorm=I=-15:TP=-1.5:LRA=7,aresample=48000")
+VOICE=("highpass=f=90,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.010:ratio=2.5:range=0.3:attack=4:release=160,"
+       "equalizer=f=240:t=q:w=1:g=-3,equalizer=f=3600:t=q:w=1.1:g=4,highshelf=f=9000:g=2.5,deesser=i=0.35,"
+       "acompressor=threshold=-24dB:ratio=4:attack=6:release=110:makeup=4,alimiter=limit=0.89,"
+       "loudnorm=I=-14:TP=-1.5:LRA=6,aresample=48000")
 def run(c): subprocess.run(c,check=True)
 def norm(s): return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode())
 def dur(p): return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p],capture_output=True,text=True).stdout)
@@ -40,6 +42,23 @@ def refine(e,ws,we):
     j=min(len(e)-1,int(we*100)); lim=min(len(e)-1,int((we+0.45)*100))
     while j<lim and e[j+1]>thr: j+=1
     return max(0,s-0.09), max(we,j/100)+0.16
+def speech(e,gap,lo,hi):
+    """intervalos onde há voz de fato (envelope), unindo pausas menores que gap"""
+    thr=np.percentile(e,95)-19; iv=[]; st=None
+    for i,x in enumerate(e>thr):
+        if x and st is None: st=i
+        if not x and st is not None: iv.append([st/100,i/100]); st=None
+    if st is not None: iv.append([st/100,len(e)/100])
+    m=[]
+    for x in iv:
+        if m and x[0]-m[-1][1]<0.12: m[-1][1]=x[1]
+        else: m.append(x)
+    m=[x for x in m if x[1]-x[0]>0.12 and x[1]>lo and x[0]<hi]
+    out=[]
+    for x in m:
+        if out and x[0]-out[-1][1]<gap: out[-1][1]=x[1]
+        else: out.append(x)
+    return out
 def align(words,text):
     """transfere tempos do whisper para o texto corrigido"""
     tw=text.split(); a=[norm(w[2]) for w in words]; b=[norm(w) for w in tw]
@@ -79,7 +98,7 @@ def find(ws,phrase,last=False):
     raise SystemExit(f'frase não encontrada: {phrase}')
 def main(cfgp):
     cfg=json.load(open(cfgp)); vid=cfg['id']; pub=os.path.join(ROOT,'public',vid); os.makedirs(pub,exist_ok=True)
-    GAP=cfg.get('gap',0.5); segs=[];caps=[];broll=[];T=0.0; takeinfo=[]
+    GAP=cfg.get('gap',0.4); PRE=cfg.get('pre',0.04); POST=cfg.get('post',0.12); segs=[];caps=[];broll=[];T=0.0; takeinfo=[]
     for ti,tk in enumerate(cfg['takes']):
         src=os.path.join(RAW,'VÍDEOS',tk['file']); px=os.path.join(pub,f't{ti}.mp4'); vproxy(src,px)
         d=dur(px); e=rms(px)
@@ -88,20 +107,23 @@ def main(cfgp):
         if 'from' in tk: words=[w for w in words if w[0]>=tk['from']]
         if 'to' in tk: words=[w for w in words if w[1]<=tk['to']]
         ws=align(words,tk['text']) if tk.get('text') else [[a,b,c.strip()] for a,b,c in words]
-        groups=[[ws[0]]]
-        for w in ws[1:]:
-            (groups.append([w]) if w[0]-groups[-1][-1][1]>GAP else groups[-1].append(w))
-        tmap=[]
-        for gi,g in enumerate(groups):
-            s,en=refine(e,g[0][0],g[-1][1])
-            if gi>0: s=max(s,groups[gi-1][-1][1]+0.05)
-            if gi<len(groups)-1: en=min(en,groups[gi+1][0][0]-0.03)
-            en=min(en,d-0.02)
+        ivs=speech(rms(src),GAP,ws[0][0]+0.2,ws[-1][1]+0.1)
+        groups=[[] for _ in ivs]
+        for w in ws:  # cada palavra vai para o trecho de fala mais próximo
+            mid=(w[0]+w[1])/2
+            k=min(range(len(ivs)),key=lambda i:0 if ivs[i][0]<=mid<=ivs[i][1] else min(abs(mid-ivs[i][0]),abs(mid-ivs[i][1])))
+            groups[k].append(w)
+        tmap=[]; sub=0
+        for iv,g in zip(ivs,groups):
+            if not g: continue
+            s=max(0,iv[0]-PRE); en=min(iv[1]+POST,d-0.02)
             inF=round(s*FPS); nF=max(1,round((en-s)*FPS)); st=round(T*FPS)
-            segs.append(dict(src=f'{vid}/t{ti}.mp4',take=ti,inF=inF,durF=nF,startF=st,srcF=round(d*FPS)))
-            off=st/FPS-inF/FPS
+            segs.append(dict(src=f'{vid}/t{ti}.mp4',take=ti,sub=sub,inF=inF,durF=nF,startF=st,srcF=round(d*FPS),
+                             face=tk.get('face',cfg.get('origin','50% 36%')),amp=tk.get('amp',0.16)))
+            sub+=1; off=st/FPS-inF/FPS
             for c in chunk(g,cfg.get('maxc',30)):
-                caps.append(dict(startF=round((c[0][0]+off)*FPS),endF=round((c[-1][1]+off)*FPS),text=clean(' '.join(x[2] for x in c))))
+                cs=max(st,round((c[0][0]+off)*FPS)); ce=min(st+nF,round((c[-1][1]+off)*FPS))
+                caps.append(dict(startF=cs,endF=max(ce,cs+6),text=clean(' '.join(x[2] for x in c))))
             tmap.append((g,off)); T=(st+nF)/FPS
         takeinfo.append((ws,tmap))
     def tl(ti,idx,end=False):
@@ -134,8 +156,8 @@ def main(cfgp):
             if items[0]['atF']-10<=cap['startF']<endF: cap['top']=c.get('capTop','62.2%')
     mdst=os.path.join(pub,'music.m4a')
     if not os.path.exists(mdst): run(['ffmpeg','-v','error','-y','-i',os.path.join(MUSIC,cfg['music']),'-af','loudnorm=I=-16:TP=-1.5','-c:a','aac','-b:a','192k',mdst])
-    total=round(T*FPS)+cfg.get('tailF',14)
-    out=dict(id=vid,fps=FPS,totalF=total,segs=segs,caps=caps,broll=broll,cards=cards,music=f'{vid}/music.m4a',musicVol=cfg.get('musicVol',0.11),origin=cfg.get('origin','50% 36%'))
+    total=round(T*FPS)+cfg.get('tailF',4)
+    out=dict(id=vid,fps=FPS,totalF=total,segs=segs,caps=caps,broll=broll,cards=cards,music=f'{vid}/music.m4a',musicVol=cfg.get('musicVol',0.15),origin=cfg.get('origin','50% 36%'))
     os.makedirs(os.path.join(ROOT,'src','data'),exist_ok=True)
     json.dump(out,open(os.path.join(ROOT,'src','data',vid+'.json'),'w'),ensure_ascii=False,indent=1)
     print(vid,'dur',round(total/FPS,1),'segs',len(segs),'caps',len(caps),'broll',len(broll))
