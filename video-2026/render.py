@@ -7,7 +7,7 @@ Uso:
 Na primeira execucao cria plano.json (qual clipe entra em cada corte e de que
 segundo ele parte). Edite esse arquivo e rode de novo para ajustar.
 """
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, hashlib, json, os, random, re, subprocess, sys
 import cv2, numpy as np
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -173,6 +173,9 @@ def main():
     ap.add_argument('pasta')
     ap.add_argument('-o', '--saida', default=os.path.join(AQUI, 'saida', 'video_final.mp4'))
     ap.add_argument('--plano', default=os.path.join(AQUI, 'plano.json'))
+    ap.add_argument('--permitir-reuso', action='store_true',
+                    help='se faltarem clipes, usa outro trecho dos mais longos')
+    ap.add_argument('--semente', type=int, default=7)
     ap.add_argument('--novo-plano', action='store_true', help='ignora o plano.json existente')
     a = ap.parse_args()
 
@@ -193,7 +196,6 @@ def main():
                       os.path.splitext(os.path.basename(p))[0].lower()).strip()
         with open(p, 'rb') as fh:
             dig = hashlib.md5(fh.read(4 << 20)).hexdigest() + str(os.path.getsize(p))
-        dur = round(info[p][0], 1)
         rep = vistos.get(('n', base)) or vistos.get(('c', dig))
         if rep and (('c', dig) in vistos or abs(info[rep][0] - info[p][0]) < 0.15):
             print('! duplicado, ignorado:', os.path.basename(p), '=', os.path.basename(rep))
@@ -203,21 +205,33 @@ def main():
     sl = slots()
     pecas = pecas_abertura(); n_mos = len(pecas)
     print(f'{len(arqs)} clipes lidos | {len(sl)} cortes no corpo | {n_mos} quadros no mosaico')
-    if len(arqs) < len(sl):
+    falta = len(sl) - len(arqs)
+    if falta > 0 and not a.permitir_reuso:
         sys.exit(f'Faltam clipes: preciso de {len(sl)} e achei {len(arqs)}.')
 
     if os.path.exists(a.plano) and not a.novo_plano:
         plano = json.load(open(a.plano))
     else:
-        # corpo: um clipe diferente por corte; os cortes longos ficam com os clipes que aguentam
-        livres = list(arqs); corpo = []
+        # corpo: um clipe diferente por corte, em ordem embaralhada (sempre a mesma)
+        livres = list(arqs); random.Random(a.semente).shuffle(livres)
+        reuso = sorted(arqs, key=lambda q: -info[q][0])[:max(falta, 0)]   # so se faltar clipe
+        corpo = []
         for s in sl:
             need = (s['fim'] - s['ini']) / FPS
             p = next((q for q in livres if info[q][0] >= need), livres[0])
             livres.remove(p)
-            ini = max(0.0, (info[p][0] - need) / 2)
+            d = info[p][0]
+            ini = max(0.0, (d - need) / 2)
+            if p in reuso:      # trecho do comeco agora, trecho do fim na segunda vez
+                ini = d * 0.12
             corpo.append(dict(n=s['n'], tempo=round(s['ini'] / FPS, 2), dur=round(need, 2),
                               tipo=s['tipo'], clipe=os.path.relpath(p, a.pasta), inicio=round(ini, 2)))
+            if not livres and reuso:
+                livres = reuso; reuso = []
+                for q in livres:
+                    info[q] = (info[q][0], info[q][1], True)
+            elif len(info[p]) > 2:
+                corpo[-1]['inicio'] = round(max(0.0, d * 0.75 - need), 2); corpo[-1]['REPETIDO'] = True
         longos = sorted(arqs, key=lambda q: -info[q][0])[:n_mos]
         longos.sort()
         mos = [dict(clipe=os.path.relpath(p, a.pasta), inicio=0.0) for p in longos]
@@ -234,7 +248,7 @@ def main():
 
     def prep(item, dur, w, h, nome):
         src = os.path.join(a.pasta, item['clipe'])
-        d, tr = info.get(src) or probe(src)
+        d, tr = (info.get(src) or probe(src))[:2]
         dst = os.path.join(tmp, nome + '.mp4')
         ini = min(item.get('inicio', 0.0), max(0.0, d - dur)) if d >= dur else 0.0
         normaliza(src, dst, ini, min(dur, d) + 0.1, w, h, tr in ('smpte2084', 'arib-std-b67'))
