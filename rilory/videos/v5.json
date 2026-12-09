@@ -4,7 +4,7 @@
  "takes": [
   {
    "file": "TAKES SOLTOS/VÍDEO 5/IMG_2945.MOV",
-   "text": "Aquela bolinha de pele que enrosca no colar, prende na gola, na blusa, às vezes até machuca quando você passa a toalha, tem nome, se chama acrocórdon."
+   "text": "Aquela bolinha de pele que enrosca no colar, prende na argola, na blusa, às vezes até machuca quando você passa a toalha, tem nome, se chama acrocórdon."
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 5/IMG_2947.MOV",
@@ -27,16 +27,17 @@
  "cards": [
   {
    "take": 0,
-   "top": 1010,
-   "left": 60,
-   "w": 300,
-   "capTop": "77%",
+   "top": 1000,
+   "left": 50,
+   "w": 980,
+   "h": 551,
+   "capTop": "73%",
    "until": "no colar",
-   "hold": 0.2,
+   "hold": 0.3,
    "items": [
     {
      "at": "aquela",
-     "src": "vid5:IMG_2942.JPG"
+     "src": "stock:v5_acro.jpg"
     }
    ]
   }

@@ -4,7 +4,15 @@
  "takes": [
   {
    "file": "TAKES SOLTOS/VÍDEO 2/IMG_2890.MOV",
-   "text": "Já te perguntaram se você estava brava em um dia que você estava tranquila? Uma reunião, uma foto, até em casa. Alguém olha e pergunta se está acontecendo alguma coisa. Muitas vezes a culpa é dessa ruguinha aqui, entre as sobrancelhas."
+   "text": "Já te perguntaram se você estava brava em um dia que você estava tranquila? Uma reunião, uma foto, até em casa. Alguém olha e pergunta se está acontecendo alguma coisa. Muitas vezes a culpa é dessa ruguinha aqui, entre as sobrancelhas.",
+   "face": "50% 37%",
+   "amp": 0.17,
+   "zoom": {
+    "from": "muitas vezes",
+    "peak": "ruguinha",
+    "hold": "sobrancelhas",
+    "scale": 1.8
+   }
   },
   {
    "file": "TAKES SOLTOS/VÍDEO 2/IMG_2898.MOV",
@@ -57,14 +65,24 @@
   },
   {
    "take": 2,
-   "from": "a gente relaxa",
-   "to": "vincar",
-   "src": "vid:TAKES SOLTOS/VÍDEO 2/9AEA42DB-34F8-4212-B3B0-E7B2AC8B2C56.MOV",
-   "ss": 10,
-   "origin": "18% 72%",
+   "from": "com a",
+   "to": "músculo",
+   "src": "vid:TAKES SOLTOS/IMG_6100.mov",
+   "ss": 0.5,
    "zoom": [
-    1.75,
-    1.9
+    1.0,
+    1.06
+   ]
+  },
+  {
+   "take": 2,
+   "from": "a pele",
+   "to": "expressão",
+   "src": "vid:TAKES SOLTOS/IMG_6102.mov",
+   "ss": 1.0,
+   "zoom": [
+    1.0,
+    1.08
    ]
   }
  ]

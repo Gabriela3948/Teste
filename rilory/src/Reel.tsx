@@ -17,7 +17,9 @@ const Seg: React.FC<{s: any; i: number; period: number}> = ({s, i, period}) => {
   const f = useCurrentFrame(); // relativo ao início da sequência (startF - XF)
   const t = f - XF;
   const wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * (s.startF + t)) / period);
-  const scale = 1 + (s.sub % 2) * PUNCH + s.amp * wave;
+  const base = 1 + (s.sub % 2) * PUNCH + s.amp * wave;
+  const zk = s.zk;
+  const scale = zk ? base + (zk[4] - base) * interpolate(t, [zk[0], zk[1], zk[2], zk[3]], [0, 1, 1, 0.45], {...clamp, easing: Easing.inOut(Easing.sin)}) : base;
   const opacity = i === 0 || s.mode === 'cut' ? 1 : s.mode === 'late' ? (t >= XF ? 1 : 0) : interpolate(t, [-XF, 0], [0, 1], clamp);
   if (s.mode === 'hidden') return null;
   return (
@@ -53,7 +55,7 @@ const Cards: React.FC<{c: any}> = ({c}) => {
         const p = interpolate(t, [0, 9], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.4))});
         const o = interpolate(t, [0, 5], [0, 1], clamp);
         return (
-          <div key={i} style={{width: W, height: W * 1.25, borderRadius: 22, overflow: 'hidden', opacity: o, transform: `translateY(${(1 - p) * 40}px) scale(${0.85 + 0.15 * p})`,
+          <div key={i} style={{width: W, height: c.h || W * 1.25, borderRadius: 22, overflow: 'hidden', opacity: o, transform: `translateY(${(1 - p) * 40}px) scale(${0.85 + 0.15 * p})`,
             boxShadow: '0 10px 30px rgba(60,40,20,.28)', border: '5px solid #fff', boxSizing: 'border-box', backgroundColor: '#fff'}}>
             <Img src={staticFile(it.src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
           </div>
@@ -95,7 +97,7 @@ export const Reel: React.FC<{d: any}> = ({d}) => {
       })}
       {d.segs.map((s: any, i: number) => (
         <Sequence key={'a' + i} from={s.startF} durationInFrames={s.durF}>
-          <Audio src={staticFile(s.src)} startFrom={s.inF} endAt={s.inF + s.durF}
+          <Audio src={staticFile(s.aud || s.src)} startFrom={s.inF} endAt={s.inF + s.durF}
             volume={(f) => Math.min(interpolate(f, [0, 2], [0, 1], clamp), interpolate(f, [s.durF - 2, s.durF], [1, 0], clamp))} />
         </Sequence>
       ))}
