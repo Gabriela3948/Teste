@@ -2,7 +2,7 @@
 // uso: python3 align.py && python3 extras.py && node make.js
 const {chromium} = require('playwright'); const fs = require('fs'); const path = require('path');
 const S = process.env.SRC || '/tmp/claude-0/s/912527798790/scratchpad'; const IV = S + '/raw/IDENTIDADE VISUAL/'; const O = S + '/ad/out/';
-const T = {'AD 1': ['Botox', 'linhas de expressão'], 'AD 2': ['Botox', 'masculino'], 'AD 3': ['Preenchimento', 'labial'], 'AD 4': ['Tratamento', 'capilar'], 'AD 5': ['Tratamento', 'capilar masculino'], 'AD 6': ['Preenchimento', 'de mento e lábios'], 'AD 7': ['Enzimas', 'gordura localizada'], 'AD 8': ['Remoção de verruga', 'jato de plasma']};
+const T = {'AD 1': ['Botox', 'linhas de expressão'], 'AD 2': ['Botox', 'masculino'], 'AD 3': ['Preenchimento', 'labial'], 'AD 4': ['Tratamento', 'capilar'], 'AD 5': ['Tratamento', 'capilar masculino'], 'AD 6': ['Botox', 'linhas do sorriso'], 'AD 7': ['Enzimas', 'gordura localizada'], 'AD 8': ['Tratamento', 'capilar']};
 const b64 = (p) => fs.readFileSync(p).toString('base64'); const im = (n, f) => `url(data:image/png;base64,${b64(O + n + '/' + f + '.png')})`;
 const css = `@font-face{font-family:TT;font-weight:300;src:url(data:font/otf;base64,${b64(IV + 'TT Commons Light.otf')})}
 @font-face{font-family:TT;font-weight:600;src:url(data:font/otf;base64,${b64(IV + 'TT Commons DemiBold.otf')})}
