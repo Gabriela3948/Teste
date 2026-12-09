@@ -10,5 +10,7 @@ out/aldeia-cercas-*
 # Fonte D Sari e telas reais do app vem do Drive da agencia (IDENTIDADE VISUAL): nao vao para o repositorio publico.
 public/fonts/
 public/p6/app_*
+# Logo oficial do Aldeia Chat (enviada pela agencia): tambem fica fora do repositorio publico.
+public/p7/
 out/capas/
 out/drive/

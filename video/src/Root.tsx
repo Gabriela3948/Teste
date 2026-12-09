@@ -10,13 +10,18 @@ import {TOTAL as TOTAL4} from './p4/timing';
 import {CapaMigracaoArte} from './p5/Capa';
 import {ReelMigracao} from './p5/Reel';
 import {TOTAL as TOTAL5} from './p5/timing';
-import {CapaCercasArte} from './p6/Capa';
+import {CapaCercasArte, CapaCercasClara} from './p6/Capa';
 import {ReelCercas} from './p6/Reel';
 import {TOTAL as TOTAL6} from './p6/id';
+import {CapaChat} from './p7/Capa';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
 import '@fontsource/montserrat/800.css';
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
 import '@fontsource/noto-sans/400.css';
 import '@fontsource/noto-sans/600.css';
 import '@fontsource/noto-sans/700.css';
@@ -32,5 +37,7 @@ export const Root: React.FC = () => (
   <Composition id="CapaMigracaoArte" component={CapaMigracaoArte} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="AldeiaCercas" component={ReelCercas} durationInFrames={TOTAL6} fps={30} width={1080} height={1920} />
   <Composition id="CapaCercasArte" component={CapaCercasArte} durationInFrames={1} fps={30} width={1080} height={1920} />
+  <Composition id="CapaCercasClara" component={CapaCercasClara} durationInFrames={1} fps={30} width={1080} height={1920} />
+  <Composition id="CapaChatEscura" component={CapaChat} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{tom: 'escuro' as const}} />
   </>
 );
