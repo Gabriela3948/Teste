@@ -1,5 +1,5 @@
 # Trilha do video "Cercas virtuais" gerada por codigo (numpy puro, sem samples nem servicos externos).
-# 120 BPM (15 quadros por tempo a 30 fps): as trocas de cena caem em cima dos tempos.
+# 120 BPM (15 quadros por tempo a 30 fps): as trocas de cena caem em cima dos tempos ou meios tempos.
 # Uso: python3 scripts/trilha_cercas.py <saida.wav> [<buzz.wav>]
 import sys
 import wave
@@ -9,7 +9,7 @@ import numpy as np
 SR = 44100
 BPM = 120.0
 BEAT = 60.0 / BPM
-TOTAL_BEATS = 60  # 30 s
+TOTAL_BEATS = 58  # 29 s
 N = int((TOTAL_BEATS * BEAT + 0.5) * SR)
 rng = np.random.default_rng(11)
 
@@ -202,14 +202,16 @@ ROOT = {'F#m': 42, 'D': 38, 'A': 45, 'E': 40}
 BARS = ['F#m', 'F#m', 'D', 'A', 'E', 'F#m', 'D', 'A', 'E', 'F#m', 'D', 'A']  # compasso k comeca no tempo 2 + 4k
 STEPS = [0, 2, 1, 2, 3, 2, 1, 4, 0, 2, 1, 2, 3, 2, 4, 2]
 ACC = [1.0, .55, .7, .55, .9, .55, .7, .6, .95, .55, .7, .55, .9, .55, .8, .6]
-END = 47.0  # entra o encerramento: a bateria para e fica o acorde final
+CUTS = [9.5, 17.5, 26.0, 31.5, 40.5]  # trocas de cena, em tempos (seguem a narracao)
+CROSS = CUTS[1] + 26 / 15.0  # o veiculo cruza a cerca
+END = 46.0  # entra o encerramento: a bateria para e fica o acorde final
 
 
 def section(beat):
-    if beat < 6: return 'intro'
-    if beat < 14: return 'a'
-    if beat < 34: return 'b'
-    if beat < 40: return 'calmo'
+    if beat < CUTS[0]: return 'intro'
+    if beat < CUTS[1]: return 'a'
+    if beat < CUTS[3]: return 'b'
+    if beat < CUTS[4]: return 'calmo'
     if beat < END: return 'b'
     return 'fim'
 
@@ -252,7 +254,7 @@ for q in range(int(TOTAL_BEATS * 4)):
     k = int((beat - 2) // 4) if beat >= 2 else 0
     ch = BARS[min(k, len(BARS) - 1)]
     inbar = (beat - 2) % 4
-    pausa = 13.5 <= beat < 14 or 19.5 <= beat < 20 or 39.5 <= beat < 40  # respiro antes das viradas
+    pausa = CUTS[1] - 0.5 <= beat < CUTS[1] or CUTS[4] - 0.5 <= beat < CUTS[4]  # respiro antes das viradas
     if sec in ('a', 'b') and not pausa:
         if q % 4 == 0:
             put(b_kick, beat, kick())
@@ -286,11 +288,11 @@ for k, ch in enumerate(BARS):
     put(b_lead, start + 1.5, bell(hz(b2 + 12), 1.6, 0.9), 0.8, 1.0)
 
 # viradas e final
-put(b_fx, 12.0, riser(1.5) * 0.5)
-put(b_fx, 38.0, riser(1.5) * 0.5)
-put(b_fx, 14.0, impact() * 0.55)
-put(b_fx, 20.0, impact() * 0.3)
-put(b_fx, 40.0, impact() * 0.4)
+put(b_fx, CUTS[1] - 1.5, riser(1.5) * 0.5)
+put(b_fx, CUTS[4] - 1.5, riser(1.5) * 0.5)
+put(b_fx, CUTS[1], impact() * 0.55)
+put(b_fx, CROSS, impact() * 0.3)
+put(b_fx, CUTS[4], impact() * 0.4)
 put(b_fx, END, impact() * 0.6)
 put(b_kick, END, kick(1.0, long=True))
 kicks.append(END)
