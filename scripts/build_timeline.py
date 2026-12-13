@@ -143,7 +143,7 @@ CASAL = [
     S(4473, 2.2, 2.6),                           # beijo na valsa
     S(4471, 0.1, 2.6),                           # riso e beijo
     S(4474, 0.0, 3.9),                           # soltam o beijo e ele gira ela
-    S(4476, 0.9, 3.9),                           # giro com o vestido
+    S(4476, 1.85, 3.9, slow=0.65, **X),                           # giro com o vestido
     S(4462, 0.0, 2.6),                           # tacas
     S(4467, 0.3, 3.4, vol=0.0, **X),             # brinde na camera
 ]

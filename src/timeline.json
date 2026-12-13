@@ -1007,16 +1007,16 @@
    {
     "file": "clips/casal_24.mp4",
     "from": 1781,
-    "dur": 114,
+    "dur": 117,
     "vol": 0,
     "xf": 0,
     "src": "4476",
-    "ss": 0.9
+    "ss": 1.85
    },
    {
     "file": "clips/casal_25.mp4",
-    "from": 1895,
-    "dur": 78,
+    "from": 1898,
+    "dur": 75,
     "vol": 0,
     "xf": 0,
     "src": "4462",
