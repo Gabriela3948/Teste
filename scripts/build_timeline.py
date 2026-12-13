@@ -117,10 +117,10 @@ RECEPCAO = [
 CASAL = [
     S(4348, 0.3, 2.6),                           # painel verde (aberto): beijo
     S(4347, 3.0, 3.8),                           # aproximam e beijam
-    S(4355, 1.2, 2.6),                           # corredor de flores: caminham e se olham
-    S(4350, 1.6, 3.9),                           # olhar e beijo
+    S(4355, 1.5, 2.6),                           # corredor de flores: caminham e se olham
+    S(4350, 3.1, 3.9),                           # olhar e beijo
     S(4356, 1.0, 3.9),                           # ele deita a noiva e beija
-    S(4362, 0.2, 2.6),                           # piano: sorrisos
+    S(4362, 1.0, 2.6),                           # piano: sorrisos
     S(4363, 1.0, 2.6),                           # nariz com nariz
     S(4367, 4.8, 2.6),                           # beijo na mao
     S(4374, 4.0, 3.9),                           # arco branco: beijo
