@@ -1,0 +1,28 @@
+{
+  "name": "teste",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gabriela3948/Teste.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Gabriela3948/Teste/issues"
+  },
+  "homepage": "https://github.com/Gabriela3948/Teste#readme",
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}
