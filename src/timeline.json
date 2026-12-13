@@ -753,22 +753,22 @@
     "dur": 83,
     "vol": 0,
     "xf": 0,
-    "src": "4348",
-    "ss": 0.3
+    "src": "4376",
+    "ss": 0.9
    },
    {
     "file": "clips/casal_01.mp4",
     "from": 83,
-    "dur": 116,
+    "dur": 77,
     "vol": 0,
     "xf": 0,
     "src": "4347",
-    "ss": 3.0
+    "ss": 2.6
    },
    {
     "file": "clips/casal_02.mp4",
-    "from": 199,
-    "dur": 76,
+    "from": 160,
+    "dur": 77,
     "vol": 0,
     "xf": 0,
     "src": "4355",
@@ -776,25 +776,25 @@
    },
    {
     "file": "clips/casal_03.mp4",
-    "from": 275,
-    "dur": 116,
+    "from": 237,
+    "dur": 77,
     "vol": 0,
     "xf": 0,
     "src": "4350",
-    "ss": 3.1
+    "ss": 3.6
    },
    {
     "file": "clips/casal_04.mp4",
-    "from": 391,
-    "dur": 116,
+    "from": 314,
+    "dur": 77,
     "vol": 0,
     "xf": 0,
-    "src": "4356",
-    "ss": 1.0
+    "src": "4360",
+    "ss": 0.9
    },
    {
     "file": "clips/casal_05.mp4",
-    "from": 507,
+    "from": 391,
     "dur": 77,
     "vol": 0,
     "xf": 0,
@@ -803,8 +803,8 @@
    },
    {
     "file": "clips/casal_06.mp4",
-    "from": 584,
-    "dur": 76,
+    "from": 468,
+    "dur": 77,
     "vol": 0,
     "xf": 0,
     "src": "4363",
@@ -812,8 +812,8 @@
    },
    {
     "file": "clips/casal_07.mp4",
-    "from": 660,
-    "dur": 77,
+    "from": 545,
+    "dur": 76,
     "vol": 0,
     "xf": 0,
     "src": "4367",
@@ -821,26 +821,26 @@
    },
    {
     "file": "clips/casal_08.mp4",
-    "from": 737,
-    "dur": 117,
+    "from": 621,
+    "dur": 80,
     "vol": 0,
     "xf": 0,
     "src": "4374",
-    "ss": 4.0
+    "ss": 3.2
    },
    {
     "file": "clips/casal_09.mp4",
-    "from": 854,
-    "dur": 115,
+    "from": 701,
+    "dur": 36,
     "vol": 0,
     "xf": 0,
-    "src": "4376",
-    "ss": 1.2
+    "src": "4375",
+    "ss": 0.6
    },
    {
     "file": "clips/casal_10.mp4",
-    "from": 969,
-    "dur": 78,
+    "from": 737,
+    "dur": 38,
     "vol": 0,
     "xf": 0,
     "src": "4377",
@@ -848,89 +848,89 @@
    },
    {
     "file": "clips/casal_11.mp4",
-    "from": 1047,
-    "dur": 77,
+    "from": 775,
+    "dur": 79,
     "vol": 0,
     "xf": 0,
     "src": "4381",
-    "ss": 4.1
+    "ss": 1.5
    },
    {
     "file": "clips/casal_12.mp4",
+    "from": 854,
+    "dur": 76,
+    "vol": 0,
+    "xf": 0,
+    "src": "4386",
+    "ss": 1.2
+   },
+   {
+    "file": "clips/casal_13.mp4",
+    "from": 930,
+    "dur": 58,
+    "vol": 0,
+    "xf": 0,
+    "src": "4389",
+    "ss": 0.8
+   },
+   {
+    "file": "clips/casal_14.mp4",
+    "from": 988,
+    "dur": 58,
+    "vol": 0,
+    "xf": 0,
+    "src": "4393",
+    "ss": 0.0
+   },
+   {
+    "file": "clips/casal_15.mp4",
+    "from": 1046,
+    "dur": 78,
+    "vol": 0,
+    "xf": 0,
+    "src": "4390",
+    "ss": 1.5
+   },
+   {
+    "file": "clips/casal_16.mp4",
     "from": 1124,
     "dur": 77,
     "vol": 0,
     "xf": 0,
-    "src": "4382",
-    "ss": 0.2
+    "src": "4392",
+    "ss": 4.9
    },
    {
-    "file": "clips/casal_13.mp4",
+    "file": "clips/casal_17.mp4",
     "from": 1201,
     "dur": 77,
     "vol": 0,
     "xf": 0,
-    "src": "4386",
-    "ss": 0.3
+    "src": "4395",
+    "ss": 6.9
    },
    {
-    "file": "clips/casal_14.mp4",
+    "file": "clips/casal_18.mp4",
     "from": 1278,
     "dur": 77,
     "vol": 0,
     "xf": 0,
-    "src": "4389",
-    "ss": 0.6
+    "src": "4469",
+    "ss": 1.0
    },
    {
-    "file": "clips/casal_15.mp4",
+    "file": "clips/casal_19.mp4",
     "from": 1355,
     "dur": 78,
     "vol": 0,
     "xf": 0,
-    "src": "4393",
-    "ss": 0.3
-   },
-   {
-    "file": "clips/casal_16.mp4",
-    "from": 1433,
-    "dur": 116,
-    "vol": 0,
-    "xf": 0,
-    "src": "4392",
-    "ss": 5.3
-   },
-   {
-    "file": "clips/casal_17.mp4",
-    "from": 1549,
-    "dur": 77,
-    "vol": 0,
-    "xf": 0,
-    "src": "4395",
-    "ss": 7.3
-   },
-   {
-    "file": "clips/casal_18.mp4",
-    "from": 1626,
-    "dur": 63,
-    "vol": 0,
-    "xf": 0,
-    "src": "4466",
-    "ss": 0.0
-   },
-   {
-    "file": "clips/casal_19.mp4",
-    "from": 1689,
-    "dur": 92,
-    "vol": 0,
-    "xf": 0,
-    "src": "4465",
-    "ss": 0.0
+    "src": "4470",
+    "ss": 1.8
    },
    {
     "file": "clips/casal_20.mp4",
-    "from": 1781,
-    "dur": 114,
+    "from": 1433,
+    "dur": 77,
     "vol": 0,
     "xf": 0,
     "src": "4472",
@@ -938,17 +938,17 @@
    },
    {
     "file": "clips/casal_21.mp4",
-    "from": 1895,
+    "from": 1510,
     "dur": 78,
     "vol": 0,
     "xf": 0,
-    "src": "4469",
-    "ss": 1.0
+    "src": "4473",
+    "ss": 2.2
    },
    {
     "file": "clips/casal_22.mp4",
-    "from": 1973,
-    "dur": 104,
+    "from": 1588,
+    "dur": 76,
     "vol": 0,
     "xf": 0,
     "src": "4471",
@@ -956,17 +956,17 @@
    },
    {
     "file": "clips/casal_23.mp4",
-    "from": 2077,
-    "dur": 94,
+    "from": 1664,
+    "dur": 117,
     "vol": 0,
     "xf": 0,
-    "src": "4482",
-    "ss": 0.3
+    "src": "4474",
+    "ss": 0.0
    },
    {
     "file": "clips/casal_24.mp4",
-    "from": 2171,
-    "dur": 116,
+    "from": 1781,
+    "dur": 114,
     "vol": 0,
     "xf": 0,
     "src": "4476",
@@ -974,16 +974,25 @@
    },
    {
     "file": "clips/casal_25.mp4",
-    "from": 2287,
-    "dur": 234,
+    "from": 1895,
+    "dur": 78,
     "vol": 0,
     "xf": 0,
-    "src": "4473",
-    "ss": 4.4
+    "src": "4462",
+    "ss": 0.0
+   },
+   {
+    "file": "clips/casal_26.mp4",
+    "from": 1973,
+    "dur": 102,
+    "vol": 0.0,
+    "xf": 0,
+    "src": "4467",
+    "ss": 0.3
    }
   ],
   "vos": [],
   "music": "audio/music_casal.wav",
-  "dur": 2521
+  "dur": 2075
  }
 }

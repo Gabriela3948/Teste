@@ -115,32 +115,33 @@ RECEPCAO = [
 ]
 
 CASAL = [
-    S(4348, 0.3, 2.6),                           # painel verde (aberto): beijo
-    S(4347, 3.0, 3.8),                           # aproximam e beijam
+    S(4376, 0.9, 2.6),                           # de perto: fim do beijo e sorriso
+    S(4347, 2.6, 2.6),                           # olhar e comeco do beijo
     S(4355, 1.5, 2.6),                           # corredor de flores: caminham e se olham
-    S(4350, 3.1, 3.9),                           # olhar e beijo
-    S(4356, 1.0, 3.9),                           # ele deita a noiva e beija
+    S(4350, 3.6, 2.6),                           # olhar e beijo
+    S(4360, 0.9, 2.6),                           # ele deita a noiva (ultimo take)
     S(4362, 1.0, 2.6),                           # piano: sorrisos
     S(4363, 1.0, 2.6),                           # nariz com nariz
     S(4367, 4.8, 2.6),                           # beijo na mao
-    S(4374, 4.0, 3.9),                           # arco branco: beijo
-    S(4376, 1.2, 3.9),                           # de perto: sorriso e beijo
-    S(4377, 0.0, 2.4),                           # ela ri
-    S(4381, 4.1, 2.6),                           # beijo atras do buque
-    S(4382, 0.2, 2.6),                           # testa com testa
-    S(4386, 0.3, 2.6),                           # subindo a escada
-    S(4389, 0.6, 2.6),                           # ela toca o rosto dele
-    S(4393, 0.3, 2.6),                           # carinho no rosto
-    S(4392, 5.3, 3.9),                           # beijo de perto
-    S(4395, 7.3, 2.6),                           # fim do beijo e sorriso
-    S(4466, 0.0, 2.1, **X),                           # beijo
-    S(4465, 0.0, 2.6),                           # testa com testa
-    S(4472, 2.0, 3.9),                           # abraco e beijo
-    S(4469, 1.0, 2.6),
-    S(4471, 0.1, 3.4),                           # riso e beijo
-    S(4482, 0.3, 2.6),                           # maos com as aliancas
-    S(4476, 0.9, 3.9),                           # giro visto de baixo
-    S(4473, 4.4, 7.8, **X),                      # giro, beijo e giro
+    S(4374, 3.2, 2.6),                           # arco branco: olhar e beijo curto
+    S(4375, 0.6, 1.3),                           # detalhe do buque
+    S(4377, 0.0, 1.3),                           # deitada, sem a volta
+    S(4381, 1.5, 2.6),                           # Cartorio Silva: camera chega e ela levanta o buque
+    S(4386, 1.2, 2.6),                           # subindo a escada
+    S(4389, 0.8, 1.95, **X),                     # ela toca o rosto dele
+    S(4393, 0.0, 1.95, **X),                     # carinho no rosto, antes de baixar o braco
+    S(4390, 1.5, 2.6),                           # na parede: o olhar dela
+    S(4392, 4.9, 2.6),                           # de perto: aproximam e beijam
+    S(4395, 6.9, 2.6),                           # soltam o beijo e sorriem
+    S(4469, 1.0, 2.6),                           # valsa
+    S(4470, 1.8, 2.6),                           # valsa: o rosto dela
+    S(4472, 2.0, 2.6),                           # valsa aberta
+    S(4473, 2.2, 2.6),                           # beijo na valsa
+    S(4471, 0.1, 2.6),                           # riso e beijo
+    S(4474, 0.0, 3.9),                           # soltam o beijo e ele gira ela
+    S(4476, 0.9, 3.9),                           # giro com o vestido
+    S(4462, 0.0, 2.6),                           # tacas
+    S(4467, 0.3, 3.4, vol=0.0, **X),             # brinde na camera
 ]
 
 VOICE_AF = "highpass=f=90,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:makeup=4,loudnorm=I=-15:TP=-1.5"
