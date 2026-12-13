@@ -75,11 +75,11 @@ CARTORIO = [
     S(4347, 2.9, 2.6),                           # ensaio: painel verde
     S(4350, 3.4, 2.2),                           # flores
     S(4356, 0.9, 2.6),
-    S(4363, 0.2, 2.0),                           # piano
+    S(4363, 1.0, 2.0),                           # piano
     S(4369, 0.2, 1.8),
-    S(4387, 0.3, 2.0),                           # escadas
+    S(4386, 0.3, 2.0),                           # escadas
     S(4392, 5.0, 2.8),
-    S(4381, 2.4, 4.4),
+    S(4381, 4.0, 2.8, **X),
 ]
 
 RECEPCAO = [
@@ -104,10 +104,10 @@ RECEPCAO = [
     S(4449, 270.9, 4.9, vo=1, **X),              # votos dela
     S(4449, 290.6, 6.85, vo=1, xf=8, **X),
     S(4449, 300.6, 3.0, vol=0.35),
-    S(4451, 1.0, 2.0),                           # ensaio
+    S(4465, 0.2, 2.2),                           # ensaio
     S(4461, 2.6, 2.6),
     S(4468, 4.2, 2.6),
-    S(4471, 0.8, 2.2),
+    S(4471, 0.1, 3.3),
     S(4474, 1.3, 3.2),
     S(4476, 1.2, 3.6),
     S(4482, 0.3, 2.0),
@@ -115,34 +115,32 @@ RECEPCAO = [
 ]
 
 CASAL = [
-    S(4345, 0.2, 2.8),
-    S(4346, 0.2, 2.4),
-    S(4347, 2.4, 3.4),
-    S(4349, 0.8, 2.6),
-    S(4352, 0.5, 3.0),
-    S(4355, 0.5, 3.2),
-    S(4356, 0.6, 3.6),
-    S(4360, 1.8, 3.0),
-    S(4363, 0.2, 3.0),
-    S(4365, 0.2, 2.2),
-    S(4367, 3.2, 3.8),
-    S(4374, 3.2, 3.2),
-    S(4376, 0.5, 3.2),
-    S(4382, 0.2, 2.6),
-    S(4380, 1.5, 3.0),
-    S(4381, 2.6, 3.87),
-    S(4387, 0.3, 3.0),
-    S(4390, 1.0, 3.4),
-    S(4392, 4.8, 3.4),
-    S(4395, 3.0, 3.2),
-    S(4397, 0.5, 2.6),
-    S(4462, 2.6, 3.0),
-    S(4469, 1.0, 3.4),
-    S(4471, 0.6, 2.6),
-    S(4474, 1.2, 4.6),
-    S(4472, 2.6, 3.0),
-    S(4482, 0.3, 2.4),
-    S(4473, 3.0, 9.0, **X),                      # beijo e giro
+    S(4348, 0.3, 2.6),                           # painel verde (aberto): beijo
+    S(4347, 3.0, 3.8),                           # aproximam e beijam
+    S(4355, 1.2, 2.6),                           # corredor de flores: caminham e se olham
+    S(4350, 1.6, 3.9),                           # olhar e beijo
+    S(4356, 1.0, 3.9),                           # ele deita a noiva e beija
+    S(4362, 0.2, 2.6),                           # piano: sorrisos
+    S(4363, 1.0, 2.6),                           # nariz com nariz
+    S(4367, 4.8, 2.6),                           # beijo na mao
+    S(4374, 4.0, 3.9),                           # arco branco: beijo
+    S(4376, 1.2, 3.9),                           # de perto: sorriso e beijo
+    S(4377, 0.0, 2.4),                           # ela ri
+    S(4381, 4.1, 2.6),                           # beijo atras do buque
+    S(4382, 0.2, 2.6),                           # testa com testa
+    S(4386, 0.3, 2.6),                           # subindo a escada
+    S(4389, 0.6, 2.6),                           # ela toca o rosto dele
+    S(4393, 0.3, 2.6),                           # carinho no rosto
+    S(4392, 5.3, 3.9),                           # beijo de perto
+    S(4395, 7.3, 2.6),                           # fim do beijo e sorriso
+    S(4466, 0.0, 2.1, **X),                           # beijo
+    S(4465, 0.0, 2.6),                           # testa com testa
+    S(4472, 2.0, 3.9),                           # abraco e beijo
+    S(4469, 1.0, 2.6),
+    S(4471, 0.1, 3.4),                           # riso e beijo
+    S(4482, 0.3, 2.6),                           # maos com as aliancas
+    S(4476, 0.9, 3.9),                           # giro visto de baixo
+    S(4473, 4.4, 7.8, **X),                      # giro, beijo e giro
 ]
 
 VOICE_AF = "highpass=f=90,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:makeup=4,loudnorm=I=-15:TP=-1.5"
