@@ -355,16 +355,16 @@
    {
     "file": "clips/cartorio_39.mp4",
     "from": 2791,
-    "dur": 138,
-    "vol": 0.4,
+    "dur": 171,
+    "vol": 0.5,
     "xf": 0,
     "src": "4299",
-    "ss": 0.5
+    "ss": 0.9
    },
    {
     "file": "clips/cartorio_40.mp4",
-    "from": 2929,
-    "dur": 91,
+    "from": 2962,
+    "dur": 82,
     "vol": 0,
     "xf": 0,
     "src": "4321",
@@ -372,8 +372,8 @@
    },
    {
     "file": "clips/cartorio_41.mp4",
-    "from": 3020,
-    "dur": 71,
+    "from": 3044,
+    "dur": 70,
     "vol": 0,
     "xf": 0,
     "src": "4343",
@@ -381,8 +381,8 @@
    },
    {
     "file": "clips/cartorio_42.mp4",
-    "from": 3091,
-    "dur": 69,
+    "from": 3114,
+    "dur": 46,
     "vol": 0,
     "xf": 0,
     "src": "4325",
@@ -735,15 +735,15 @@
    {
     "file": "clips/recepcao_28.mp4",
     "from": 2560,
-    "dur": 116,
+    "dur": 138,
     "vol": 0,
     "xf": 0,
     "src": "4476",
-    "ss": 1.2
+    "ss": 1.38
    },
    {
     "file": "clips/recepcao_29.mp4",
-    "from": 2676,
+    "from": 2698,
     "dur": 165,
     "vol": 0,
     "xf": 0,
@@ -784,7 +784,7 @@
    }
   ],
   "music": "audio/music_recepcao.wav",
-  "dur": 2841
+  "dur": 2863
  },
  "casal": {
   "shots": [

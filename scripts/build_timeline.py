@@ -72,7 +72,7 @@ CARTORIO = [
     S(4294, 1.0, 1.7),
     S(4295, 0.2, 1.9),
     S(4297, 0.0, 1.2),                           # olhar e beijo curto
-    S(4299, 0.5, 4.3, vol=0.4),                  # lanternas dos celulares
+    S(4299, 0.9, 5.7, vol=0.5, aend=2.1, **X),                  # lanternas dos celulares
     S(4321, 12.6, 2.6),                          # familia no painel verde
     S(4343, 2.3, 2.2),                           # beijos dos pais
     S(4325, 0.1, 2.0),
@@ -114,7 +114,7 @@ RECEPCAO = [
     S(4461, 3.0, 1.7),                           # o pai beija a mao dela
     S(4471, 0.1, 3.3),
     S(4474, 1.3, 3.2),
-    S(4476, 1.2, 3.6),
+    S(4476, 1.38, 4.6, slow=0.65, **X),
     S(4467, 0.0, 5.5, **X),                      # brinde na camera (sem audio)
 ]
 
@@ -234,7 +234,7 @@ def build(name, shots, offset=0.0):
             bt, st = ([b + join - LEAD for b in g] for g in beats(norm("recepcao"), BAR["recepcao"]))
         if not s.get("x") and bt:
             dur = snap(frame / FPS, dur, bt, st, 0.7 if name == "casal" else 0.5)
-        dur = min(dur, probe_dur(path) - s["start"] - 0.05)
+        dur = min(dur, (probe_dur(path) - s["start"] - 0.05) / s.get("slow", 1))
         n = round(dur * FPS)
         cf = f"clips/{name}_{i:02d}.mp4"
         vf = "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p"
@@ -243,10 +243,17 @@ def build(name, shots, offset=0.0):
         cmd = ["ffmpeg", "-v", "error", "-y"]
         if s["src"] == "R":
             cmd += ["-display_rotation", "0"]
+        if s.get("slow"):  # camera lenta com interpolacao de quadros
+            vf = (f"scale=1920:1080:flags=lanczos,setpts=PTS/{s['slow']},"
+                  "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=none,format=yuv420p")
         cmd += ["-ss", f"{s['start']:.3f}", "-i", path, "-frames:v", str(n), "-vf", vf,
                 "-metadata:s:v", "rotate=0", "-c:v", "libx264", "-crf", "16", "-preset", "fast",
-                "-g", "15", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", f"{n / FPS:.3f}",
-                os.path.join(PUB, cf)]
+                "-g", "15", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", f"{n / FPS:.3f}"]
+        if s.get("slow"):
+            cmd += ["-af", "volume=0"]
+        elif s.get("aend"):  # som ambiente so ate este ponto do clipe
+            cmd += ["-af", f"afade=t=out:st={s['aend'] - 0.3:.3f}:d=0.3"]
+        cmd += [os.path.join(PUB, cf)]
         run(cmd)
         vol = s.get("vol", 0)
         if s["src"] == "R" or s.get("vo"):
