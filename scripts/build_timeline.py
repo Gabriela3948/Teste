@@ -6,6 +6,9 @@ Uso: python3 scripts/build_timeline.py <pasta_takes> <reel_editado.mov> <pasta_m
 - <pasta_takes>: takes brutos nomeados pelo numero (ex.: 4280.mov)
 - <reel_editado.mov>: video da pasta EDITADOS (fonte "R": inicio da cerimonia)
 - <pasta_musicas>: mp3 das trilhas (ver MUSIC abaixo)
+
+A cerimonia usa a 1a musica; no take marcado com m2 entra a musica da recepcao,
+que segue sem interrupcao na secao da recepcao.
 """
 import json, os, subprocess, sys
 
@@ -30,83 +33,80 @@ def S(src, start, dur, **kw):
 
 # vol = volume do som ambiente do take; vo = fala sincronizada com a imagem
 CARTORIO = [
-    S("R", 0.10, 3.1, **X),                      # noiva com o buque
-    S("R", 5.97, 2.0, **X),                      # noiva e a mae
-    S("R", 3.43, 2.3, **X),                      # noivo
-    S(4287, 1.0, 2.2, crop="1920:1080:653:713"),  # reliquario na lapela
-    S("R", 8.20, 2.4, **X),                      # noivo esperando
-    S(4310, 0.1, 1.7),                           # menino com a plaquinha
-    S(4311, 5.0, 1.9),
-    S("R", 10.80, 2.1, **X),                     # entrada da noiva
-    S("R", 13.13, 2.1, **X),                     # juntos na mesa
-    S(4288, 0.2, 2.2),                           # juiza de paz
-    S(4286, 0.5, 2.0),
-    S(4280, 0.0, 6.5, vo=1, **X),                # votos: "Meu amor, hoje..."
-    S(4280, 51.5, 7.3, vo=1, xf=8, **X),         # "...a mulher para a minha vida"
-    S(4281, 1.0, 3.0),                           # vovo traz as aliancas
-    S("R", 15.47, 2.2, **X),                     # aliancas
+    S(4223, 0.5, 2.6),                           # noiva com o buque
+    S(4224, 0.4, 2.2),
+    S(4225, 0.5, 1.5),                           # reliquario no buque
+    S(4226, 0.5, 1.3),
+    S(4235, 0.4, 1.7),                           # noivo
+    S(4236, 0.5, 1.6),                           # reliquario na lapela
+    S(4228, 1.5, 1.6),
+    S(4237, 2.6, 2.0),                           # noiva e a mae
+    S(4238, 0.5, 1.7),                           # noivo esperando
+    S(4310, 0.1, 1.5),                           # menino com a plaquinha
+    S(4311, 5.0, 1.5),
+    S(4239, 0.5, 2.2),                           # entrada da noiva
+    S(4240, 4.5, 2.2),                           # a mae entrega a noiva
+    S(4245, 0.3, 1.3),                           # convidados
+    S(4248, 0.2, 1.2),
+    S(4241, 0.5, 1.7),                           # juntos na mesa
+    S(4242, 0.5, 1.6),                           # juiza de paz
+    S(4251, 13.5, 2.0),
+    S(4264, 0.8, 1.7),                           # assinaturas
+    S(4272, 0.2, 1.6),
+    S(4279, 2.2, 6.0, vo=1, **X),                # votos dela: "Meu amor, eu sonhei..."
+    S(4280, 0.0, 6.5, vo=1, xf=8, **X),          # votos dele: "Meu amor, hoje..."
+    S(4281, 1.0, 2.4),                           # vovo traz as aliancas
     S(4284, 0.0, 4.6, vo=1, **X),                # "Andrisa, eu lhe recebo..."
-    S(4284, 18.0, 3.5),
-    S(4285, 14.5, 2.2),
-    S(4285, 24.5, 2.4),
-    S("R", 17.90, 1.9, **X),                     # assinaturas
-    S("R", 20.03, 2.25, **X),
-    S(4289, 0.0, 3.5, vol=0.45),                 # beijo
-    S(4282, 3.5, 2.5),
-    S(4304, 0.2, 2.3),                           # bencao da familia
-    S(4303, 0.1, 1.3),
-    S(4305, 0.1, 1.3),
-    S(4309, 0.3, 1.7),
-    S(4292, 0.1, 1.9),                           # certidao
-    S(4294, 1.0, 2.4),
-    S(4295, 0.2, 2.4),
-    S(4297, 0.5, 2.0),                           # brinde
-    S(4299, 1.2, 3.0),                           # lanternas
-    S(4321, 12.6, 3.0),                          # familia no painel verde
-    S(4343, 0.8, 2.4),
-    S(4325, 0.1, 1.9),
-    S(4347, 2.9, 2.8),                           # ensaio: painel verde
-    S(4350, 3.4, 2.4),                           # flores
-    S(4356, 0.9, 2.8),
-    S(4363, 0.2, 2.2),                           # piano
-    S(4369, 0.2, 2.0),
-    S(4387, 0.3, 2.2),                           # escadas
-    S(4392, 5.0, 3.0),
-    S(4381, 1.6, 3.2),
+    S(4284, 18.0, 2.6),
+    S(4285, 14.5, 2.0),
+    S(4289, 0.0, 3.2, vol=0.45),                 # beijo
+    S(4282, 3.5, 2.0),
+    S(4304, 0.2, 2.0),                           # bencao da familia
+    S(4303, 0.1, 1.2),
+    S(4309, 0.3, 1.5),
+    S(4290, 0.3, 1.8),                           # certidao
+    S(4294, 1.0, 2.0),
+    S(4295, 0.2, 2.2),
+    S(4297, 0.5, 1.8),                           # brinde
+    S(4299, 1.2, 2.6),                           # lanternas
+    S(4321, 12.6, 2.6, m2=1),                    # (entra a 2a musica) familia no painel verde
+    S(4343, 0.8, 2.2),
+    S(4325, 0.1, 1.7),
+    S(4347, 2.9, 2.6),                           # ensaio: painel verde
+    S(4350, 3.4, 2.2),                           # flores
+    S(4356, 0.9, 2.6),
+    S(4363, 0.2, 2.0),                           # piano
+    S(4369, 0.2, 1.8),
+    S(4387, 0.3, 2.0),                           # escadas
+    S(4392, 5.0, 2.8),
+    S(4381, 1.6, 3.0),
 ]
 
 RECEPCAO = [
     S(4399, 1.2, 2.4),                           # decoracao
     S(4407, 0.5, 1.8),
-    S(4402, 0.2, 1.3),
     S(4415, 0.3, 1.6),
     S(4418, 0.3, 2.0),
-    S(4423, 0.2, 1.3),
     S(4412, 0.3, 1.4),
     S(4431, 2.0, 2.6),                           # convidados
     S(4426, 0.2, 1.5),
-    S(4430, 0.3, 1.5),
     S(4436, 2.4, 2.8),
     S(4438, 0.2, 1.6),                           # noivos
     S(4437, 1.5, 2.6, bvo=(4439, 0.84, 10.06), **X),  # pastor (fala segue nos proximos)
     S(4440, 60.0, 2.8, **X),
     S(4439, 6.24, 4.66, **X),
-    S(4442, 50.0, 2.2),
     S(4441, 12.5, 2.4),
     S(4443, 20.0, 2.6),
     S(4445, 3.3, 7.7, vo=1, **X),                # "...pode beijar a sua esposa"
     S(4446, 0.3, 2.2, vol=0.45),
     S(4447, 140.7, 5.8, vo=1, **X),              # votos dele
     S(4447, 204.6, 3.8, vo=1, xf=8, **X),
-    S(4448, 0.0, 1.6),
     S(4449, 270.9, 4.9, vo=1, **X),              # votos dela
     S(4449, 290.6, 7.0, vo=1, xf=8, **X),
     S(4449, 300.6, 2.6, vol=0.35),
     S(4451, 1.0, 2.0),                           # ensaio
-    S(4454, 0.3, 1.8),
     S(4461, 2.6, 2.6),
     S(4468, 3.6, 2.4),
-    S(4470, 0.8, 2.2),
     S(4471, 0.8, 2.2),
     S(4474, 1.3, 2.6),
     S(4476, 0.8, 3.2),
@@ -168,22 +168,38 @@ def beats(path):
     return [float(t) for t in b]
 
 
-def build(name, shots):
-    os.makedirs(os.path.join(PUB, "clips"), exist_ok=True)
-    os.makedirs(os.path.join(PUB, "audio"), exist_ok=True)
+def norm(name):
+    """trilha normalizada em WAV (corte exato por amostra)"""
     pref, fallback = MUSIC[name]
     msrc = os.path.join(MUSICDIR, pref)
     if not os.path.exists(msrc):
         msrc = os.path.join(MUSICDIR, fallback)
-    mfile = f"audio/music_{name}.mp3"
-    run(["ffmpeg", "-v", "error", "-y", "-i", msrc, "-af", "loudnorm=I=-16:TP=-1.5",
-         "-ar", "48000", "-b:a", "256k", os.path.join(PUB, mfile)])
-    bt = beats(msrc)
+    dst = os.path.join(PUB, "audio", f"norm_{name}.wav")
+    if not os.path.exists(dst):
+        run(["ffmpeg", "-v", "error", "-y", "-i", msrc, "-af", "loudnorm=I=-16:TP=-1.5",
+             "-ar", "48000", "-ac", "2", dst])
+    return dst
+
+
+LEAD = 0.4     # a 2a musica entra um pouco antes do corte
+OVERLAP = 1.0  # sobreposicao cartorio/recepcao no after movie (30 quadros)
+
+
+def build(name, shots, offset=0.0):
+    os.makedirs(os.path.join(PUB, "clips"), exist_ok=True)
+    os.makedirs(os.path.join(PUB, "audio"), exist_ok=True)
+    m1 = norm(name)
+    bt = [b - offset for b in beats(m1) if b >= offset]
+    mfile = f"audio/music_{name}.wav"
+    join = None
 
     out, vos, frame = [], [], 0
     for i, s in enumerate(shots):
         path = srcpath(s["src"])
         dur = s["dur"]
+        if s.get("m2"):
+            join = frame / FPS
+            bt = [b + join - LEAD for b in beats(norm("recepcao"))]
         if not s.get("x") and bt:
             end = frame / FPS + dur
             near = min(bt, key=lambda b: abs(b - end))
@@ -221,7 +237,23 @@ def build(name, shots):
                  "-c:a", "aac", "-b:a", "192k", "-ar", "48000", os.path.join(PUB, af)])
             vos.append(dict(file=af, **{"from": frame}, dur=round(d * FPS)))
         frame += n
-    return dict(shots=out, vos=vos, music=mfile, dur=frame)
+    total = frame / FPS + 6
+    dst = os.path.join(PUB, mfile)
+    if join is None:
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{offset:.4f}", "-t", f"{total:.3f}", "-i", m1,
+             "-c:a", "pcm_s16le", dst])
+    else:
+        t2 = join - LEAD
+        run(["ffmpeg", "-v", "error", "-y", "-t", f"{join + 4:.3f}", "-i", m1,
+             "-t", f"{total - t2:.3f}", "-i", norm("recepcao"), "-filter_complex",
+             f"[0:a]afade=t=out:st={join + 0.5:.3f}:d=3[a];"
+             f"[1:a]afade=t=in:d=0.6,adelay={round(t2 * 1000)}:all=1[b];"
+             "[a][b]amix=inputs=2:normalize=0:duration=longest[o]",
+             "-map", "[o]", "-c:a", "pcm_s16le", dst])
+    res = dict(shots=out, vos=vos, music=mfile, dur=frame)
+    if join is not None:
+        res["next"] = frame / FPS - OVERLAP - (join - LEAD)  # posicao da 2a musica na emenda
+    return res
 
 
 if __name__ == "__main__":
@@ -230,6 +262,7 @@ if __name__ == "__main__":
     tl = json.load(open(tl_path)) if os.path.exists(tl_path) else {}
     for name, shots in (("cartorio", CARTORIO), ("recepcao", RECEPCAO), ("casal", CASAL)):
         if name in only:
-            tl[name] = build(name, shots)
+            off = tl.get("cartorio", {}).get("next", 0.0) if name == "recepcao" else 0.0
+            tl[name] = build(name, shots, off)
             print(name, f"{tl[name]['dur'] / FPS:.1f}s", len(shots), "takes")
     json.dump(tl, open(tl_path, "w"), indent=1)

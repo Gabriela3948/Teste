@@ -10,10 +10,10 @@ const video = {fps: 30, width: 1920, height: 1080};
 const AfterMovie: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: 'black'}}>
     <Sequence from={tl.cartorio.dur - OVERLAP}>
-      <Section tl={tl.recepcao} fadeIn={false} outro />
+      <Section tl={tl.recepcao} fadeIn={false} outro musicIn={OVERLAP} />
     </Sequence>
     <Sequence durationInFrames={tl.cartorio.dur}>
-      <Section tl={tl.cartorio} intro fadeOutTo="transparent" />
+      <Section tl={tl.cartorio} intro fadeOutTo="transparent" musicOut={OVERLAP} />
     </Sequence>
   </AbsoluteFill>
 );

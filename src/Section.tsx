@@ -94,7 +94,9 @@ export const Section: React.FC<{
   outro?: boolean; // cartela final com os nomes
   fadeOutTo?: 'black' | 'transparent';
   subtitle?: string;
-}> = ({tl, intro, fadeIn = true, outro, fadeOutTo = 'black', subtitle}) => {
+  musicIn?: number; // quadros de entrada da trilha
+  musicOut?: number; // quadros de saida da trilha (padrao: junto com a imagem)
+}> = ({tl, intro, fadeIn = true, outro, fadeOutTo = 'black', subtitle, musicIn = 30, musicOut}) => {
   const frame = useCurrentFrame();
   const total = tl.dur + (outro ? OUTRO : 0);
   const FADE = 30;
@@ -110,8 +112,10 @@ export const Section: React.FC<{
       );
       v = Math.min(v, 0.8 * d);
     }
-    const edgeIn = interpolate(f, [0, 30], [0, 1], clamp);
-    const edgeOut = interpolate(f, [total - (outro ? OUTRO : 45), total - 2], [1, 0], clamp);
+    const edgeIn = interpolate(f, [0, musicIn], [0, 1], clamp);
+    const edgeOut = musicOut
+      ? interpolate(f, [total - musicOut, total], [1, 0], clamp)
+      : interpolate(f, [total - (outro ? OUTRO : 45), total - 2], [1, 0], clamp);
     return v * edgeIn * edgeOut;
   };
 
