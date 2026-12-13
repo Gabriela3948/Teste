@@ -33,9 +33,10 @@ def S(src, start, dur, **kw):
 
 # vol = volume do som ambiente do take; vo = fala sincronizada com a imagem
 CARTORIO = [
-    S(4223, 0.5, 2.6),                           # noiva com o buque
-    S(4224, 1.2, 3.0),
+    S(4223, 0.5, 2.3),                           # noiva com o buque
+    S(4224, 1.7, 2.5),
     S(4225, 0.5, 1.5),                           # reliquario no buque
+    S(4226, 0.5, 1.2),                           # buque
     S(4235, 0.4, 1.7),                           # noivo
     S(4236, 0.5, 1.6),                           # reliquario na lapela
     S(4228, 1.5, 1.6),
@@ -43,9 +44,10 @@ CARTORIO = [
     S(4238, 0.5, 1.7),                           # noivo esperando
     S(4310, 0.1, 1.7),                           # menino com a plaquinha
     S(4311, 5.0, 1.5),
-    S(4239, 0.5, 2.2),                           # entrada da noiva
-    S(4240, 5.3, 2.8),                           # a mae entrega a noiva
+    S(4239, 0.5, 2.0),                           # entrada da noiva
+    S(4240, 6.1, 2.4),                           # a mae entrega a noiva
     S(4245, 0.3, 1.3),                           # convidados
+    S(4248, 0.2, 1.2),
     S(4241, 0.5, 1.7),                           # juntos na mesa
     S(4242, 0.5, 1.6),                           # juiza de paz
     S(4251, 13.5, 2.0),
@@ -53,18 +55,20 @@ CARTORIO = [
     S(4272, 0.2, 1.6),
     S(4279, 1.75, 6.5, vo=1, **X),                # votos dela: "Meu amor, eu sonhei..."
     S(4280, 0.0, 6.5, vo=1, xf=8, **X),          # votos dele: "Meu amor, hoje..."
-    S(4281, 1.0, 2.4),                           # vovo traz as aliancas
+    S(4281, 1.0, 2.0),                           # vovo traz as aliancas
     S(4284, 0.0, 4.1, vo=1, **X),                # "Andrisa, eu lhe recebo..."
-    S(4284, 20.0, 3.8),
-    S(4285, 22.6, 3.6),
-    S(4289, 0.0, 3.6, vol=0.45),                 # beijo
+    S(4284, 20.4, 3.4),
+    S(4285, 23.0, 3.2),
+    S(4289, 0.0, 3.2, vol=0.45),                 # beijo
     S(4282, 3.5, 2.0),
     S(4304, 0.2, 2.0),                           # bencao da familia
+    S(4303, 0.1, 1.2),
     S(4309, 0.3, 1.5),
     S(4290, 0.3, 1.8),                           # certidao
-    S(4294, 1.0, 2.0),
-    S(4295, 0.2, 2.2),
-    S(4299, 1.2, 2.6),                           # lanternas
+    S(4294, 1.0, 1.7),
+    S(4295, 0.2, 1.9),
+    S(4297, 0.5, 1.8),                           # brinde
+    S(4299, 1.2, 2.3),                           # lanternas
     S(4321, 12.6, 2.6, m2=1),                    # (entra a 2a musica) familia no painel verde
     S(4343, 0.8, 2.2),
     S(4325, 0.1, 2.0),
