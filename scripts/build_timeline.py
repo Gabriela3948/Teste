@@ -34,44 +34,40 @@ def S(src, start, dur, **kw):
 # vol = volume do som ambiente do take; vo = fala sincronizada com a imagem
 CARTORIO = [
     S(4223, 0.5, 2.6),                           # noiva com o buque
-    S(4224, 0.4, 2.2),
+    S(4224, 1.2, 3.0),
     S(4225, 0.5, 1.5),                           # reliquario no buque
-    S(4226, 0.5, 1.3),
     S(4235, 0.4, 1.7),                           # noivo
     S(4236, 0.5, 1.6),                           # reliquario na lapela
     S(4228, 1.5, 1.6),
     S(4237, 2.6, 2.0),                           # noiva e a mae
     S(4238, 0.5, 1.7),                           # noivo esperando
-    S(4310, 0.1, 1.5),                           # menino com a plaquinha
+    S(4310, 0.1, 1.7),                           # menino com a plaquinha
     S(4311, 5.0, 1.5),
     S(4239, 0.5, 2.2),                           # entrada da noiva
-    S(4240, 4.5, 2.2),                           # a mae entrega a noiva
+    S(4240, 5.3, 2.8),                           # a mae entrega a noiva
     S(4245, 0.3, 1.3),                           # convidados
-    S(4248, 0.2, 1.2),
     S(4241, 0.5, 1.7),                           # juntos na mesa
     S(4242, 0.5, 1.6),                           # juiza de paz
     S(4251, 13.5, 2.0),
     S(4264, 0.8, 1.7),                           # assinaturas
     S(4272, 0.2, 1.6),
-    S(4279, 2.2, 6.0, vo=1, **X),                # votos dela: "Meu amor, eu sonhei..."
+    S(4279, 1.75, 6.5, vo=1, **X),                # votos dela: "Meu amor, eu sonhei..."
     S(4280, 0.0, 6.5, vo=1, xf=8, **X),          # votos dele: "Meu amor, hoje..."
     S(4281, 1.0, 2.4),                           # vovo traz as aliancas
-    S(4284, 0.0, 4.6, vo=1, **X),                # "Andrisa, eu lhe recebo..."
-    S(4284, 18.0, 2.6),
-    S(4285, 14.5, 2.0),
-    S(4289, 0.0, 3.2, vol=0.45),                 # beijo
+    S(4284, 0.0, 4.1, vo=1, **X),                # "Andrisa, eu lhe recebo..."
+    S(4284, 20.0, 3.8),
+    S(4285, 22.6, 3.6),
+    S(4289, 0.0, 3.6, vol=0.45),                 # beijo
     S(4282, 3.5, 2.0),
     S(4304, 0.2, 2.0),                           # bencao da familia
-    S(4303, 0.1, 1.2),
     S(4309, 0.3, 1.5),
     S(4290, 0.3, 1.8),                           # certidao
     S(4294, 1.0, 2.0),
     S(4295, 0.2, 2.2),
-    S(4297, 0.5, 1.8),                           # brinde
     S(4299, 1.2, 2.6),                           # lanternas
     S(4321, 12.6, 2.6, m2=1),                    # (entra a 2a musica) familia no painel verde
     S(4343, 0.8, 2.2),
-    S(4325, 0.1, 1.7),
+    S(4325, 0.1, 2.0),
     S(4347, 2.9, 2.6),                           # ensaio: painel verde
     S(4350, 3.4, 2.2),                           # flores
     S(4356, 0.9, 2.6),
@@ -79,7 +75,7 @@ CARTORIO = [
     S(4369, 0.2, 1.8),
     S(4387, 0.3, 2.0),                           # escadas
     S(4392, 5.0, 2.8),
-    S(4381, 1.6, 3.0),
+    S(4381, 2.4, 4.4),
 ]
 
 RECEPCAO = [
@@ -92,26 +88,26 @@ RECEPCAO = [
     S(4426, 0.2, 1.5),
     S(4436, 2.4, 2.8),
     S(4438, 0.2, 1.6),                           # noivos
-    S(4437, 1.5, 2.6, bvo=(4439, 0.84, 10.06), **X),  # pastor (fala segue nos proximos)
+    S(4437, 1.5, 2.6, bvo=(4439, 0.6, 10.5), **X),  # pastor (fala segue nos proximos)
     S(4440, 60.0, 2.8, **X),
-    S(4439, 6.24, 4.66, **X),
+    S(4439, 6.0, 5.1, **X),
     S(4441, 12.5, 2.4),
     S(4443, 20.0, 2.6),
-    S(4445, 3.3, 7.7, vo=1, **X),                # "...pode beijar a sua esposa"
+    S(4445, 3.1, 7.9, vo=1, **X),                # "...pode beijar a sua esposa"
     S(4446, 0.3, 2.2, vol=0.45),
-    S(4447, 140.7, 5.8, vo=1, **X),              # votos dele
+    S(4447, 140.45, 6.05, vo=1, **X),              # votos dele
     S(4447, 204.6, 3.8, vo=1, xf=8, **X),
     S(4449, 270.9, 4.9, vo=1, **X),              # votos dela
-    S(4449, 290.6, 7.0, vo=1, xf=8, **X),
-    S(4449, 300.6, 2.6, vol=0.35),
+    S(4449, 290.6, 6.85, vo=1, xf=8, **X),
+    S(4449, 300.6, 3.0, vol=0.35),
     S(4451, 1.0, 2.0),                           # ensaio
     S(4461, 2.6, 2.6),
-    S(4468, 3.6, 2.4),
+    S(4468, 4.2, 2.6),
     S(4471, 0.8, 2.2),
-    S(4474, 1.3, 2.6),
-    S(4476, 0.8, 3.2),
+    S(4474, 1.3, 3.2),
+    S(4476, 1.2, 3.6),
     S(4482, 0.3, 2.0),
-    S(4467, 0.0, 4.8, vol=0.5, **X),             # brinde na camera
+    S(4467, 0.0, 5.5, vol=0.5, **X),             # brinde na camera
 ]
 
 CASAL = [
@@ -125,12 +121,12 @@ CASAL = [
     S(4360, 1.8, 3.0),
     S(4363, 0.2, 3.0),
     S(4365, 0.2, 2.2),
-    S(4367, 2.6, 3.6),
+    S(4367, 3.2, 3.8),
     S(4374, 3.2, 3.2),
     S(4376, 0.5, 3.2),
     S(4382, 0.2, 2.6),
     S(4380, 1.5, 3.0),
-    S(4381, 1.6, 3.6),
+    S(4381, 2.6, 3.87),
     S(4387, 0.3, 3.0),
     S(4390, 1.0, 3.4),
     S(4392, 4.8, 3.4),
@@ -139,7 +135,7 @@ CASAL = [
     S(4462, 2.6, 3.0),
     S(4469, 1.0, 3.4),
     S(4471, 0.6, 2.6),
-    S(4474, 1.2, 3.4),
+    S(4474, 1.2, 4.6),
     S(4472, 2.6, 3.0),
     S(4482, 0.3, 2.4),
     S(4473, 3.0, 9.0, **X),                      # beijo e giro
@@ -161,11 +157,40 @@ def probe_dur(path):
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]))
 
 
-def beats(path):
+BAR = {"cartorio": 0, "recepcao": 3, "casal": 3}  # tempos por compasso (0 = usa todo tempo)
+_cache = {}
+
+
+def beats(path, k=0):
+    """(tempos, tempos fortes) da musica, em segundos"""
+    key = (path, k)
+    if key in _cache:
+        return _cache[key]
     import librosa
+    import numpy as np
     y, sr = librosa.load(path, sr=22050, mono=True)
-    _, b = librosa.beat.beat_track(y=y, sr=sr, units="time")
-    return [float(t) for t in b]
+    _, b = librosa.beat.beat_track(y=y, sr=sr)
+    strong = b
+    if k == 3 and np.median(np.diff(librosa.frames_to_time(b, sr=sr))) > 0.55:
+        k = 2  # o detector marcou meio compasso: 2 marcas = 1 compasso
+    if k:
+        low = np.abs(librosa.stft(y))[:12].sum(0)
+        flux = np.maximum(0, np.diff(low, prepend=low[0]))
+        score = [np.mean([flux[max(0, f - 2):f + 3].max() for f in b[p::k]]) for p in range(k)]
+        strong = b[int(np.argmax(score))::k]
+    res = tuple([float(t) for t in librosa.frames_to_time(x, sr=sr)] for x in (b, strong))
+    _cache[key] = res
+    return res
+
+
+def snap(t0, dur, bt, st, tol=0.5):
+    """fim do take no tempo forte mais proximo (ou, se longe, no tempo mais proximo)"""
+    end = t0 + dur
+    for grid, tol in ((st, tol), (bt, 9)):
+        ok = [b for b in grid if b - t0 >= 1.1 and abs(b - end) <= tol]
+        if ok:
+            return min(ok, key=lambda b: abs(b - end)) - t0
+    return dur
 
 
 def norm(name):
@@ -189,7 +214,7 @@ def build(name, shots, offset=0.0):
     os.makedirs(os.path.join(PUB, "clips"), exist_ok=True)
     os.makedirs(os.path.join(PUB, "audio"), exist_ok=True)
     m1 = norm(name)
-    bt = [b - offset for b in beats(m1) if b >= offset]
+    bt, st = ([b - offset for b in g if b >= offset] for g in beats(m1, BAR[name]))
     mfile = f"audio/music_{name}.wav"
     join = None
 
@@ -199,12 +224,9 @@ def build(name, shots, offset=0.0):
         dur = s["dur"]
         if s.get("m2"):
             join = frame / FPS
-            bt = [b + join - LEAD for b in beats(norm("recepcao"))]
+            bt, st = ([b + join - LEAD for b in g] for g in beats(norm("recepcao"), BAR["recepcao"]))
         if not s.get("x") and bt:
-            end = frame / FPS + dur
-            near = min(bt, key=lambda b: abs(b - end))
-            if abs(near - end) <= 0.35 and near - frame / FPS >= 1.1:
-                dur = near - frame / FPS
+            dur = snap(frame / FPS, dur, bt, st, 0.7 if name == "casal" else 0.5)
         dur = min(dur, probe_dur(path) - s["start"] - 0.05)
         n = round(dur * FPS)
         cf = f"clips/{name}_{i:02d}.mp4"
@@ -222,7 +244,8 @@ def build(name, shots, offset=0.0):
         vol = s.get("vol", 0)
         if s["src"] == "R" or s.get("vo"):
             vol = 0
-        out.append(dict(file=cf, **{"from": frame}, dur=n, vol=vol, xf=s.get("xf", 0)))
+        out.append(dict(file=cf, **{"from": frame}, dur=n, vol=vol, xf=s.get("xf", 0),
+                        src=s["src"], ss=s["start"]))
         voice = None
         if s.get("vo"):
             voice = (s["src"], s["start"], n / FPS)
