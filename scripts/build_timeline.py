@@ -33,8 +33,8 @@ def S(src, start, dur, **kw):
 
 # vol = volume do som ambiente do take; vo = fala sincronizada com a imagem
 CARTORIO = [
-    S(4223, 0.5, 2.3),                           # noiva com o buque
-    S(4224, 1.7, 2.5),
+    S(4223, 0.8, 4.4),                           # noiva com o buque: olha e sorri para a camera
+    S(4224, 1.5, 4.2),                           # cheira o buque e sorri
     S(4225, 0.5, 1.5),                           # reliquario no buque
     S(4226, 0.5, 1.2),                           # buque
     S(4235, 0.4, 1.7),                           # noivo
@@ -42,61 +42,68 @@ CARTORIO = [
     S(4228, 1.5, 1.6),
     S(4237, 2.6, 2.0),                           # noiva e a mae
     S(4238, 0.5, 1.7),                           # noivo esperando
-    S(4310, 0.1, 1.7),                           # menino com a plaquinha
-    S(4311, 5.0, 1.5),
-    S(4239, 0.5, 2.0),                           # entrada da noiva
+    S(4311, 7.4, 2.0),                           # menino com a plaquinha, andando
+    S(4311, 12.8, 3.0),                          # chega no noivo e da o beijo
+    S(4239, 5.2, 4.0),                           # entrada da noiva: passa pela porta
     S(4240, 6.1, 2.4),                           # a mae entrega a noiva
     S(4245, 0.3, 1.3),                           # convidados
     S(4248, 0.2, 1.2),
     S(4241, 0.5, 1.7),                           # juntos na mesa
     S(4242, 0.5, 1.6),                           # juiza de paz
     S(4251, 13.5, 2.0),
-    S(4264, 0.8, 1.7),                           # assinaturas
-    S(4272, 0.2, 1.6),
+    S(4264, 0.8, 1.7),                           # assinaturas: rosto dela
+    S(4265, 1.0, 1.4),                           # mao dela
+    S(4273, 0.1, 1.7),                           # rosto dele
+    S(4271, 0.4, 1.4),                           # mao dele
     S(4279, 1.75, 6.5, vo=1, **X),                # votos dela: "Meu amor, eu sonhei..."
     S(4280, 0.0, 6.5, vo=1, xf=8, **X),          # votos dele: "Meu amor, hoje..."
+    S(4257, 0.5, 2.4),                           # aliancas nas maos da vovo
     S(4281, 1.0, 2.0),                           # vovo traz as aliancas
-    S(4284, 0.0, 4.1, vo=1, **X),                # "Andrisa, eu lhe recebo..."
-    S(4284, 20.4, 3.4),
-    S(4285, 23.0, 3.2),
-    S(4289, 0.0, 3.2, vol=0.45),                 # beijo
-    S(4282, 3.5, 2.0),
+    S(4282, 3.5, 2.0),                           # abraco na vovo
+    S(4284, 0.0, 5.0, vo=1, **X),                # "eu lhe recebo como minha esposa"
+    S(4284, 20.4, 3.4),                          # alianca e beijo na mao
+    S(4285, 0.55, 2.27, vo=1, **X),              # "eu lhe recebo como meu esposo"
+    S(4285, 23.0, 3.2),                          # alianca e beijo na mao
+    S(4289, 0.0, 3.2, vol=0.45, m2=1),           # beijo (entra a 2a musica)
     S(4304, 0.2, 2.0),                           # bencao da familia
     S(4303, 0.1, 1.2),
     S(4309, 0.3, 1.5),
     S(4290, 0.3, 1.8),                           # certidao
     S(4294, 1.0, 1.7),
     S(4295, 0.2, 1.9),
-    S(4297, 0.5, 1.8),                           # brinde
-    S(4299, 1.2, 2.3),                           # lanternas
-    S(4321, 12.6, 2.6, m2=1),                    # (entra a 2a musica) familia no painel verde
-    S(4343, 0.8, 2.2),
+    S(4297, 0.0, 1.2),                           # olhar e beijo curto
+    S(4299, 0.5, 4.3, vol=0.4),                  # lanternas dos celulares
+    S(4321, 12.6, 2.6),                          # familia no painel verde
+    S(4343, 2.3, 2.2),                           # beijos dos pais
     S(4325, 0.1, 2.0),
-    S(4347, 2.9, 2.6),                           # ensaio: painel verde
-    S(4350, 3.4, 2.2),                           # flores
-    S(4356, 0.9, 2.6),
+    S(4347, 2.4, 2.0),                           # ensaio: painel verde, ate o beijo
+    S(4350, 2.9, 2.0),                           # flores, ate o beijo
+    S(4360, 0.9, 2.4),                           # ele deita a noiva
     S(4363, 1.0, 2.0),                           # piano
     S(4369, 0.2, 1.8),
-    S(4386, 0.3, 2.0),                           # escadas
-    S(4392, 5.0, 2.8),
-    S(4381, 4.0, 2.8, **X),
+    S(4392, 2.2, 2.8),                           # o olhar dela
+    S(4381, 1.5, 3.4, **X),                      # Cartorio Silva: ela levanta o buque
 ]
 
 RECEPCAO = [
-    S(4399, 1.2, 2.4),                           # decoracao
-    S(4407, 0.5, 1.8),
-    S(4415, 0.3, 1.6),
-    S(4418, 0.3, 2.0),
-    S(4412, 0.3, 1.4),
+    S(4399, 1.2, 2.4),                           # decoracao: a mesa inteira
+    S(4425, 4.0, 2.2),
+    S(4409, 0.5, 2.4),                           # bolo, de cima para baixo
+    S(4412, 0.3, 1.4),                           # velas
+    S(4402, 0.3, 1.5),                           # doces
+    S(4434, 2.5, 2.2),                           # flores e velas
+    S(4411, 0.3, 1.4),
+    S(4418, 0.3, 2.0),                           # painel
+    S(4422, 0.3, 1.4),                           # lembrancinhas
+    S(4423, 0.3, 1.4),
     S(4431, 2.0, 2.6),                           # convidados
     S(4426, 0.2, 1.5),
-    S(4436, 2.4, 2.8),
-    S(4438, 0.2, 1.6),                           # noivos
-    S(4437, 1.5, 2.6, bvo=(4439, 0.6, 10.5), **X),  # pastor (fala segue nos proximos)
-    S(4440, 60.0, 2.8, **X),
-    S(4439, 6.0, 5.1, **X),
-    S(4441, 12.5, 2.4),
-    S(4443, 20.0, 2.6),
+    S(4430, 0.3, 1.5),
+    S(4436, 2.4, 2.8),                           # abracos
+    S(4468, 4.2, 2.6),                           # abraco no amigo
+    S(4437, 1.5, 2.6, bvo=(4440, 24.0, 11.0), **X),  # pastor (fala segue nos proximos)
+    S(4433, 0.2, 2.2, **X),
+    S(4440, 28.8, 6.2, **X),                     # pastor, sincronizado com a fala
     S(4445, 3.1, 7.9, vo=1, **X),                # "...pode beijar a sua esposa"
     S(4446, 0.3, 2.2, vol=0.45),
     S(4447, 140.45, 6.05, vo=1, **X),              # votos dele
@@ -104,14 +111,11 @@ RECEPCAO = [
     S(4449, 270.9, 4.9, vo=1, **X),              # votos dela
     S(4449, 290.6, 6.85, vo=1, xf=8, **X),
     S(4449, 300.6, 3.0, vol=0.35),
-    S(4465, 0.2, 2.2),                           # ensaio
-    S(4461, 2.6, 2.6),
-    S(4468, 4.2, 2.6),
+    S(4461, 3.0, 1.7),                           # o pai beija a mao dela
     S(4471, 0.1, 3.3),
     S(4474, 1.3, 3.2),
     S(4476, 1.2, 3.6),
-    S(4482, 0.3, 2.0),
-    S(4467, 0.0, 5.5, vol=0.5, **X),             # brinde na camera
+    S(4467, 0.0, 5.5, **X),                      # brinde na camera (sem audio)
 ]
 
 CASAL = [
@@ -131,7 +135,7 @@ CASAL = [
     S(4389, 0.8, 1.95, **X),                     # ela toca o rosto dele
     S(4393, 0.0, 1.95, **X),                     # carinho no rosto, antes de baixar o braco
     S(4390, 1.5, 2.6),                           # na parede: o olhar dela
-    S(4392, 4.9, 2.6),                           # de perto: aproximam e beijam
+    S(4392, 2.5, 2.6),                           # de perto: o olhar dela
     S(4395, 6.9, 2.6),                           # soltam o beijo e sorriem
     S(4469, 1.0, 2.6),                           # valsa
     S(4470, 1.8, 2.6),                           # valsa: o rosto dela
