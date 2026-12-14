@@ -22,6 +22,8 @@ MUSIC = {
     "cartorio": ("cartorio.mp3", "587.mp3"),
     "recepcao": ("recepcao.mp3", "797.mp3"),
     "casal": ("thousand_years.mp3", "493.mp3"),
+    "cartorio2": ("photograph.mp3", "587.mp3"),   # versao so do cartorio
+    "recepcao2": ("im_yours.mp3", "797.mp3"),     # versao so da recepcao
 }
 
 X = {"x": 1}  # duracao exata (nao ajusta ao compasso)
@@ -148,6 +150,61 @@ CASAL = [
     S(4467, 0.3, 3.4, vol=0.0, **X),             # brinde na camera
 ]
 
+# Versoes separadas (Cartorio / Recepcao): mesma estrutura do after movie,
+# com parte dos takes trocada e trilha propria.
+CARTORIO2 = [
+    S(4223, 0.8, 4.4),                           # noiva com o buque: olha e sorri
+    S(4224, 1.5, 3.4),                           # cheira o buque
+    S(4226, 0.5, 1.2), S(4225, 0.5, 1.5),        # buque; reliquario
+    S(4227, 0.6, 1.9),                           # noivo sorrindo no arco
+    S(4235, 0.4, 1.7), S(4236, 0.5, 1.6),
+    S(4237, 2.6, 2.0), S(4238, 0.5, 1.7),
+    S(4311, 7.4, 2.0), S(4311, 12.8, 3.0),       # menino anda e beija o noivo
+    S(4239, 5.2, 4.0),                           # entrada
+    S(4240, 6.1, 2.4),                           # beijo da mae
+    S(4246, 0.3, 1.4), S(4249, 0.4, 1.4),        # convidados
+    S(4243, 0.5, 1.9),                           # os dois de perto, ouvindo
+    S(4255, 0.5, 2.0),                           # juiza lendo
+    S(4241, 0.5, 1.7),
+    S(4264, 0.8, 1.7), S(4265, 1.0, 1.4), S(4273, 0.1, 1.7, **X), S(4271, 0.4, 1.4),
+    S(4279, 1.75, 6.5, vo=1, **X), S(4280, 0.0, 6.5, vo=1, xf=8, **X),
+    S(4258, 1.0, 2.3),                           # vovo sentada com as aliancas
+    S(4281, 1.0, 2.0), S(4282, 3.5, 2.0),
+    S(4284, 0.0, 5.0, vo=1, **X), S(4284, 20.4, 3.4),
+    S(4285, 0.55, 2.27, vo=1, **X), S(4285, 23.0, 3.2),
+    S(4289, 0.0, 3.2, vol=0.45),
+    S(4304, 0.2, 2.0), S(4306, 0.2, 1.4), S(4308, 0.2, 1.4),   # bencao
+    S(4290, 0.3, 1.8), S(4293, 0.5, 1.6), S(4295, 0.2, 1.9),   # certidao
+    S(4291, 2.2, 1.9),                           # beijo no rosto com a certidao
+    S(4298, 1.6, 1.9),                           # brinde no cartorio
+    S(4299, 0.9, 5.7, vol=0.5, aend=2.1, **X),   # lanternas
+    S(4314, 1.5, 2.2),                           # noiva com o menino
+    S(4312, 0.1, 1.7),                           # abraco do pai
+    S(4321, 12.6, 2.6), S(4344, 0.2, 2.2), S(4325, 0.1, 2.0),
+    S(4351, 1.25, 1.9),                           # painel de flores: se olham
+    S(4360, 0.9, 2.4),
+    S(4364, 0.5, 2.2),                           # piano: ele encosta no ombro dela
+    S(4368, 0.0, 1.4),                           # beijo na mao
+    S(4392, 2.2, 2.8),
+    S(4381, 1.5, 3.4, **X),
+]
+
+RECEPCAO2 = [
+    S(4400, 1.0, 3.2, **X), S(4414, 0.5, 2.2), S(4409, 0.5, 2.4), S(4406, 1.0, 1.6), S(4401, 0.3, 1.5),
+    S(4434, 2.5, 2.2), S(4410, 0.3, 1.5), S(4424, 1.5, 2.2), S(4422, 0.3, 1.4), S(4423, 0.3, 1.4),
+    S(4427, 0.3, 2.2), S(4428, 0.3, 1.6), S(4430, 0.3, 1.5), S(4436, 2.4, 2.8), S(4468, 4.2, 2.6),
+    S(4437, 1.5, 2.6, bvo=(4440, 24.0, 11.0), **X), S(4429, 0.1, 2.2, **X), S(4440, 28.8, 6.2, **X),
+    S(4445, 3.1, 7.9, vo=1, **X), S(4446, 0.3, 2.2, vol=0.45),
+    S(4447, 140.45, 6.05, vo=1, **X), S(4447, 204.6, 3.8, vo=1, xf=8, **X),
+    S(4449, 270.9, 4.9, vo=1, **X), S(4449, 290.6, 6.85, vo=1, xf=8, **X), S(4449, 300.6, 3.0, vol=0.35),
+    S(4457, 0.3, 2.3),                           # noiva sorrindo na decoracao
+    S(4460, 1.6, 2.4),                           # pai beija a cabeca da noiva
+    S(4471, 0.1, 3.3), S(4474, 1.3, 3.2),
+    S(4476, 1.38, 4.6, slow=0.65, **X),
+    S(4464, 0.2, 1.6),                           # tacas brindando de perto
+    S(4467, 0.0, 5.5, **X),
+]
+
 VOICE_AF = "highpass=f=90,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:makeup=4,loudnorm=I=-15:TP=-1.5"
 
 
@@ -164,7 +221,7 @@ def probe_dur(path):
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]))
 
 
-BAR = {"cartorio": 0, "recepcao": 3, "casal": 3}  # tempos por compasso (0 = usa todo tempo)
+BAR = {"cartorio": 0, "recepcao": 3, "casal": 3, "cartorio2": 2, "recepcao2": 4}  # tempos por compasso (0 = usa todo tempo)
 _cache = {}
 
 
@@ -294,12 +351,13 @@ def build(name, shots, offset=0.0):
 
 
 if __name__ == "__main__":
-    only = sys.argv[4:] or ["cartorio", "recepcao", "casal"]
+    only = sys.argv[4:] or ["cartorio", "recepcao", "casal", "cartorio2", "recepcao2"]
     tl_path = os.path.join(ROOT, "src", "timeline.json")
     tl = json.load(open(tl_path)) if os.path.exists(tl_path) else {}
-    for name, shots in (("cartorio", CARTORIO), ("recepcao", RECEPCAO), ("casal", CASAL)):
+    for name, shots in (("cartorio", CARTORIO), ("recepcao", RECEPCAO), ("casal", CASAL),
+                        ("cartorio2", CARTORIO2), ("recepcao2", RECEPCAO2)):
         if name in only:
-            off = tl.get("cartorio", {}).get("next", 0.0) if name == "recepcao" else 0.0
+            off = tl.get("cartorio", {}).get("next", 0.0) if name == "recepcao" else (1.0 if name == "recepcao2" else 0.0)
             tl[name] = build(name, shots, off)
             print(name, f"{tl[name]['dur'] / FPS:.1f}s", len(shots), "takes")
     json.dump(tl, open(tl_path, "w"), indent=1)
