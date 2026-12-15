@@ -7,4 +7,7 @@
 - `render.mjs` — renderiza quadro a quadro no Chromium (Playwright) e junta com a música via ffmpeg.
 - `tools/` — baixa os tiles de satélite/relevo e monta as texturas de `assets/`.
 
+`viagem2.mp4` — segunda viagem (29 idas e voltas a partir de Goiânia), definida em `src/trip2.js`;
+gerar com `node render.mjs --trip trip2` (saída em `out/trip2.mp4`).
+
 Para gerar de novo: `npm install && node render.mjs` (saída em `out/video.mp4`).
