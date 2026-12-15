@@ -28,12 +28,8 @@ def main(map_video=f'{BASE}/out/trip2.mp4', out=f'{BASE}/viagem2.mp4'):
     cap = f'{BASE}/out/caption.png'; caption(cap)
     dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', map_video]))
     total = INTRO + dur
-    music = ['-i', f'{BASE}/assets/music.m4a']
-    if total > 45.42:   # longer than the track: loop it on a whole number of beats (75) so the rhythm carries over
-        loop = f'{BASE}/out/music_loop.wav'
-        subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', f'{BASE}/assets/music.m4a', '-af',
-                               'atrim=0:45.279,afade=t=in:d=0.006,afade=t=out:st=45.273:d=0.006', loop])
-        music = ['-stream_loop', '-1', '-i', loop]
+    # full song, starting at the same point as the reference reel (60.952 s in), which is on the beat
+    music = ['-ss', '60.952', '-i', f'{BASE}/assets/music_full.m4a']
     L = INTRO + XFADE
     fc = (f"[0:v]trim={CLIP_START}:{CLIP_START + L},setpts=PTS-STARTPTS,fps=30,scale=1080:1920:flags=lanczos,eq=saturation=1.06,format=yuv420p[c];"
           f"[1:v]format=rgba,fade=t=in:st=0.12:d=0.3:alpha=1[t];[c][t]overlay=0:'12*(1-min(1,max(0,(t-0.12)/0.3)))'[i];"
