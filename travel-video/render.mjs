@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');   // works wi
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -42,11 +42,19 @@ if (stills) {
   const total = Math.round(duration * FPS);
   const out = path.join(ROOT, 'out', TRIP === 'trip' ? 'video.mp4' : `${TRIP}.mp4`);
   const fade = 2.2;
+  // Videos longer than the track loop it: cut on a whole number of beats (75 x 0.60372 s) so the rhythm carries over.
+  let music = ['-i', path.join(ROOT, 'assets', 'music.m4a')];
+  if (duration > 45.4) {
+    const loop = path.join(ROOT, 'out', 'music_loop.wav');
+    spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(ROOT, 'assets', 'music.m4a'), '-af',
+      'atrim=0:45.279,afade=t=in:d=0.006,afade=t=out:st=45.273:d=0.006', loop], { stdio: 'inherit' });
+    music = ['-stream_loop', '-1', '-i', loop];
+  }
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-i', path.join(ROOT, 'assets', 'music.m4a'),
+    ...music,
     '-map', '0:v', '-map', '1:a', '-t', duration.toFixed(3),
     '-af', `afade=t=out:st=${(duration - fade).toFixed(3)}:d=${fade}`,
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', duration > 60 ? '4.5M' : '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let f = 0; f < total; f++) {
