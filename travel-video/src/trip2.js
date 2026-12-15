@@ -29,7 +29,7 @@ const STOPS = ['pirenopolis', 'brasilia', 'saopaulo', 'betim', 'pirenopolis', 'g
 
 // Vehicle: car up to 450 km in a straight line, plane beyond that. Override here if needed.
 const VEHICLE = {};
-// Every hop lasts 3 beats (the first video uses 4); the trip to China gets 4 each way: [beats out, beats back]
+// Every hop lasts 2 beats of the music; the trip to China gets 4 each way: [beats out, beats back]
 const LONGER = { 5: [4, 4] };
 
 const rad = Math.PI / 180;
@@ -40,7 +40,7 @@ STOPS.forEach((key, i) => {
   const n = seen[key] = (seen[key] || 0) + 1;                 // repeated routes fan out so the lines don't overlap
   const bend = 0.03 + 0.022 * (n - 1);
   const vehicle = VEHICLE[key] || (km(CITIES.goiania, CITIES[key]) <= 450 ? 'car' : 'plane');
-  const [out, back] = LONGER[i] || [3, 3];
+  const [out, back] = LONGER[i] || [2, 2];
   ROUTE.push([key, vehicle, bend, out], ['goiania', vehicle, bend, back]);
 });
 
