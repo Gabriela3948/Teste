@@ -16,6 +16,8 @@ export const ROUTE = [
   ['morro', 'plane', 0.03],
   ['salvador', 'boat', -0.05],
   ['goiania', 'plane', 0.03],
+  ['saopaulo', 'plane', 0.12],
+  ['goiania', 'plane', 0.12],
   ['rio', 'car', 0.03],
   ['goiania', 'car', 0.03],
   ['caldas', 'car', 0.04],
