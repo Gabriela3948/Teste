@@ -1,5 +1,6 @@
 // Renders the animation frame by frame in headless Chromium and muxes it with the music.
 //   node render.mjs                -> out/video.mp4
+//   node render.mjs --trip trip2   -> out/trip2.mp4 (uses src/trip2.js)
 //   node render.mjs --still 3.2    -> out/still_3.20.png (single frame, for checking)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');   // works with a global or local install
@@ -10,6 +11,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const TRIP = process.argv.includes('--trip') ? process.argv[process.argv.indexOf('--trip') + 1] : 'trip';   // src/<trip>.js
 const FPS = 30, W = 1080, H = 1920;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.m4a': 'audio/mp4' };
 const server = http.createServer((req, res) => {
@@ -25,12 +27,12 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 page.on('console', (m) => { if (m.type() === 'error') console.log('[page]', m.text()); });
 page.on('pageerror', (e) => console.log('[page error]', e.message));
-await page.goto(`http://localhost:${port}/index.html?render`);
+await page.goto(`http://localhost:${port}/index.html?render&trip=${TRIP}`);
 await page.waitForFunction('window.READY === true', null, { timeout: 180000 });
 const duration = await page.evaluate('window.DURATION');
 const stage = page.locator('#stage');
 
-const stills = process.argv.includes('--still') ? process.argv.slice(process.argv.indexOf('--still') + 1).map(Number) : null;
+const stills = process.argv.includes('--still') ? process.argv.slice(process.argv.indexOf('--still') + 1).map(Number).filter((n) => !isNaN(n)) : null;
 if (stills) {
   for (const t of stills) {
     await page.evaluate((t) => window.renderAt(t), t);
@@ -38,7 +40,7 @@ if (stills) {
   }
 } else {
   const total = Math.round(duration * FPS);
-  const out = path.join(ROOT, 'out', 'video.mp4');
+  const out = path.join(ROOT, 'out', TRIP === 'trip' ? 'video.mp4' : `${TRIP}.mp4`);
   const fade = 2.2;
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-i', path.join(ROOT, 'assets', 'music.m4a'),

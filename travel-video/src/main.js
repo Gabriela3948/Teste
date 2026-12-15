@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { CITIES, ROUTE, BEAT, INTRO, LEG, OUTRO } from './trip.js';
+// which trip to render: index.html?trip=trip2 loads src/trip2.js (default: src/trip.js)
+const TRIP = (new URLSearchParams(location.search).get('trip') || 'trip').replace(/[^\w-]/g, '');
+const { CITIES, ROUTE, BEAT, INTRO, LEG, OUTRO } = await import(`./${TRIP}.js`);
 
 const W = 1080, H = 1920, DEG = Math.PI / 180, EARTH_KM = 6371;
 const BLUE = 0x2f86ff, BLUE_DARK = 0x0a3fa8;
@@ -18,7 +20,12 @@ const v3 = (lon, lat, r = 1) => new THREE.Vector3(
   r * Math.cos(lat * DEG) * Math.cos(lon * DEG), r * Math.sin(lat * DEG), -r * Math.cos(lat * DEG) * Math.sin(lon * DEG));
 const kmBetween = (a, b) => Math.round(v3(a.lon, a.lat).angleTo(v3(b.lon, b.lat)) * EARTH_KM);
 const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '<i></i>');
-const FLAG = `<svg class="flag" viewBox="0 0 38 27"><rect width="38" height="27" fill="#1a9b3c"/><path d="M19 3.2 34.5 13.5 19 23.8 3.5 13.5z" fill="#ffd400"/><circle cx="19" cy="13.5" r="6.1" fill="#1b3fa0"/><path d="M13.2 12.2c4-.9 8.300 0 11.700 2.600" stroke="#fff" stroke-width="1.1" fill="none"/></svg>`;
+const FLAGS = {
+  br: `<svg class="flag" viewBox="0 0 38 27"><rect width="38" height="27" fill="#1a9b3c"/><path d="M19 3.2 34.5 13.5 19 23.8 3.5 13.5z" fill="#ffd400"/><circle cx="19" cy="13.5" r="6.1" fill="#1b3fa0"/><path d="M13.2 12.2c4-.9 8.300 0 11.700 2.600" stroke="#fff" stroke-width="1.1" fill="none"/></svg>`,
+  cn: `<svg class="flag" viewBox="0 0 38 27"><rect width="38" height="27" fill="#de2910"/><path fill="#ffde00" d="M8 3.6l1.5 4.5h4.700l-3.800 2.800 1.400 4.500L8 12.600l-3.800 2.800 1.400-4.500-3.800-2.800h4.700z"/><circle cx="16.5" cy="3.800" r="1.200" fill="#ffde00"/><circle cx="19.500" cy="7" r="1.200" fill="#ffde00"/><circle cx="19.500" cy="11.500" r="1.200" fill="#ffde00"/><circle cx="16.500" cy="14.700" r="1.200" fill="#ffde00"/></svg>`,
+};
+const flagOf = (c) => FLAGS[c.flag || 'br'];
+const regionFlag = (name) => flagOf(Object.values(CITIES).find((c) => c.region === name) || {});
 const VEHICLES = {
   plane: `<svg viewBox="-50 -50 100 100"><path fill="#fff" d="M0-46c4 0 6 6 6 13v15l38 23v9L6 3v22l11 9v7L0 36l-17 5v-7l11-9V3l-38 11V5l38-23v-15c0-7 2-13 6-13z"/></svg>`,
   car: `<svg viewBox="-50 -50 100 100"><rect x="-19" y="-38" width="38" height="76" rx="13" fill="#d8322c"/><rect x="-23" y="-24" width="5" height="14" rx="2" fill="#222"/><rect x="18" y="-24" width="5" height="14" rx="2" fill="#222"/><rect x="-23" y="14" width="5" height="14" rx="2" fill="#222"/><rect x="18" y="14" width="5" height="14" rx="2" fill="#222"/><path d="M-14-14h28l-3 12h-22z" fill="#2a3340"/><rect x="-12" y="0" width="24" height="20" rx="4" fill="#8a5a3a"/><path d="M-12-33h9M3-33h9" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/></svg>`,
@@ -32,7 +39,7 @@ for (let i = 1; i < ROUTE.length; i++) {
   const beats = ROUTE[i][3] || LEG / BEAT;
   const t0 = legs.length ? legs[legs.length - 1].end : INTRO;
   legs.push({ i: i - 1, from, to, fromKey: ROUTE[i - 1][0], toKey: ROUTE[i][0], vehicle: ROUTE[i][1], bend: ROUTE[i][2],
-    t0, dep: t0 + 0.45 * BEAT, arr: t0 + (beats - 1) * BEAT, end: t0 + beats * BEAT, km: kmBetween(from, to) });
+    t0, dep: t0 + (beats >= 3 ? 0.45 : beats >= 2 ? 0.15 : 0.04) * BEAT, arr: t0 + (beats >= 3 ? beats - 1 : beats * 0.72) * BEAT, end: t0 + beats * BEAT, km: kmBetween(from, to) });
 }
 const T_OUT = legs[legs.length - 1].end;
 export const DURATION = T_OUT + OUTRO;
@@ -57,28 +64,29 @@ const load = (url) => new Promise((res, rej) => loader.load(url, (t) => {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter; res(t); }, undefined, rej));
 
-const PATCHES = { brasil: [-58, -32, -30, -6], bahia: [-39.9, -37.9, -14.1, -12.3], goias: [-50.4, -47.0, -18.5, -15.0] };
+// higher-resolution texture patches laid over the world map, coarse to fine: [name, lon0, lon1, lat0, lat1]
+const PATCHES = [['brasil', -58, -32, -30, -6], ['china', 100, 126, 12, 34], ['centro', -53.6, -45.9, -19.6, -13.4],
+  ['bahia', -39.9, -37.9, -14.1, -12.3], ['goias', -50.4, -47.0, -18.5, -15.0]];
 const patchGLSL = (n) => `
-  { vec2 p = (ll - u${n}Box.xz) / (u${n}Box.yw - u${n}Box.xz);
+  { vec2 p = (ll - uBox${n}.xz) / (uBox${n}.yw - uBox${n}.xz);
     vec2 e = min(p, 1.0 - p);
     float a = smoothstep(0.0, 0.05, min(e.x, e.y));
-    if (a > 0.0) col = mix(col, texture2D(u${n}, p).rgb, a); }`;
+    if (a > 0.0) col = mix(col, texture2D(uTex${n}, p).rgb, a); }`;
 
 async function buildGlobe() {
-  const [world, brasil, bahia, goias] = await Promise.all(['world', 'brasil', 'bahia', 'goias'].map((n) => load(`./assets/${n}.jpg`)));
-  const box = (b) => new THREE.Vector4(b[0], b[1], b[2], b[3]);
+  const [world, ...tex] = await Promise.all(['world', ...PATCHES.map((p) => p[0])].map((n) => load(`./assets/${n}.jpg`)));
+  const uniforms = { uWorld: { value: world } };
+  PATCHES.forEach((p, n) => { uniforms['uTex' + n] = { value: tex[n] }; uniforms['uBox' + n] = { value: new THREE.Vector4(p[1], p[2], p[3], p[4]) }; });
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uWorld: { value: world }, uA: { value: brasil }, uB: { value: bahia },
-      uC: { value: goias },
-      uABox: { value: box(PATCHES.brasil) }, uBBox: { value: box(PATCHES.bahia) }, uCBox: { value: box(PATCHES.goias) } },
+    uniforms,
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal);
         vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D uWorld, uA, uB, uC; uniform vec4 uABox, uBBox, uCBox; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform sampler2D uWorld; ${PATCHES.map((p, n) => `uniform sampler2D uTex${n}; uniform vec4 uBox${n};`).join(' ')} varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){
         vec3 col = texture2D(uWorld, vUv).rgb;
         vec2 ll = vec2((vUv.x - 0.5) * 360.0, (vUv.y - 0.5) * 180.0);
-        ${patchGLSL('A')} ${patchGLSL('B')} ${patchGLSL('C')}
+        ${PATCHES.map((p, n) => patchGLSL(n)).join('')}
         float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
         col = mix(col, vec3(0.30, 0.58, 1.0), pow(f, 3.0) * 0.55);   // atmosphere haze towards the limb
         col *= 1.0 - pow(f, 7.0) * 0.6;
@@ -141,7 +149,7 @@ const cityEls = {};
 function buildUI() {
   for (const [key, c] of Object.entries(CITIES)) {
     const el = document.createElement('div'); el.className = 'city';
-    el.innerHTML = `<div class="ring"></div><div class="dot"></div><div class="pill">${FLAG}<span>${c.name}</span></div>`;
+    el.innerHTML = `<div class="ring"></div><div class="dot"></div><div class="pill">${flagOf(c)}<span>${c.name}</span></div>`;
     $('cities').appendChild(el);
     cityEls[key] = { el, ring: el.querySelector('.ring'), pill: el.querySelector('.pill'), pos: v3(c.lon, c.lat, 1.0016), shown: 0 };
   }
@@ -152,7 +160,7 @@ function buildUI() {
 const keys = [];
 function buildCamera() {
   const g = CITIES[ROUTE[0][0]];
-  const dFor = (km) => clamp(km / EARTH_KM * 1.25, 0.038, 0.3);
+  const dFor = (km) => clamp(km / EARTH_KM * 1.25, 0.038, 2.8);
   keys.push({ t: 0, lon: g.lon + 3, lat: g.lat + 6, d: 1.5, pitch: 4, head: 0, off: 0 });
   keys.push({ t: INTRO * 0.98, lon: g.lon, lat: g.lat, d: dFor(legs[0].km) * 0.62, pitch: 45, head: -4, off: 0 });
   legs.forEach((leg, i) => {
@@ -161,8 +169,8 @@ function buildCamera() {
     const mlat = Math.asin(mid.y) / DEG, mlon = Math.atan2(-mid.z, mid.x) / DEG;
     keys.push({ t: leg.dep, lon: leg.from.lon, lat: leg.from.lat, d: keys[keys.length - 1].d, pitch: 45, head: keys[keys.length - 1].head, off: 0 });
     keys.push({ t: (leg.dep + leg.arr) / 2, lon: mlon, lat: mlat, d, pitch: 40, head: sgn * 2, off: 0 });
-    keys.push({ t: leg.arr, lon: leg.to.lon, lat: leg.to.lat, d: d * 0.7, pitch: 45, head: sgn * 7, off: 0 });
-    keys.push({ t: leg.end, lon: leg.to.lon, lat: leg.to.lat, d: d * 0.62, pitch: 46, head: sgn * 5, off: 0 });
+    keys.push({ t: leg.arr, lon: leg.to.lon, lat: leg.to.lat, d: Math.min(d * 0.7, 0.3), pitch: 45, head: sgn * 7, off: 0 });
+    keys.push({ t: leg.end, lon: leg.to.lon, lat: leg.to.lat, d: Math.min(d * 0.62, 0.27), pitch: 46, head: sgn * 5, off: 0 });
   });
   keys.push({ t: T_OUT + 0.9, lon: -46, lat: -17, d: 1.3, pitch: 12, head: 0, off: 0.25 });
   keys.push({ t: T_OUT + 2.5, lon: -45, lat: -15, d: 4.5, pitch: 0, head: 0, off: 1 });
@@ -185,6 +193,7 @@ function camAt(t) {
 }
 function applyCamera(t) {
   const c = camAt(t), d = Math.exp(c.ld);
+  c.pitch *= 1 - smooth(ramp(d, 0.35, 1.3));   // far from the ground: look straight down at the globe
   const T = v3(c.lon, c.lat);
   const east = new THREE.Vector3(-Math.sin(c.lon * DEG), 0, -Math.cos(c.lon * DEG));
   const north = new THREE.Vector3().crossVectors(T, east);
@@ -287,7 +296,7 @@ function frame(t) {
   let ci = 0; while (ci < changes.length - 1 && t >= changes[ci + 1].t - 0.22) ci++;
   const ch = changes[ci], nxt = changes[ci + 1];
   const reg = $('region').firstElementChild;
-  if (lastRegion !== ch.name) { reg.innerHTML = `${FLAG}<span>${ch.name}</span>`; lastRegion = ch.name; }
+  if (lastRegion !== ch.name) { reg.innerHTML = `${regionFlag(ch.name)}<span>${ch.name}</span>`; lastRegion = ch.name; }
   const wipeIn = smooth(ramp(t, ch.t, ch.t + 0.34)), wipeOut = nxt ? smooth(ramp(t, nxt.t - 0.22, nxt.t)) : 0;
   reg.style.clipPath = `inset(-20px ${((1 - wipeIn) * 100).toFixed(2)}% -20px ${(wipeOut * 100).toFixed(2)}%)`;
   reg.style.opacity = (Math.min(1, wipeIn * 1.6) * (1 - wipeOut * 0.6) * (1 - ramp(t, T_OUT, T_OUT + 0.5))).toFixed(3);

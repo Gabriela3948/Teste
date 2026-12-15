@@ -6,6 +6,8 @@ AREAS = {  # name: (zoom, lon0, lon1, lat0, lat1)
     'brasil': (8, -58, -32, -30, -6),
     'bahia': (11, -39.9, -37.9, -14.1, -12.3),
     'goias': (11, -50.4, -47.0, -18.5, -15.0),
+    'centro': (10, -53.6, -45.9, -19.6, -13.4),
+    'china': (7, 100, 126, 12, 34),
 }
 def tx(lon, z): return int((lon + 180) / 360 * 2**z)
 def ty(lat, z): return int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 2**z)
