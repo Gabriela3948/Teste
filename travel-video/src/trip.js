@@ -5,6 +5,8 @@ export const CITIES = {
   salvador: { name: 'Salvador',           lat: -12.9777, lon: -38.5016, region: 'Bahia' },
   rio:      { name: 'Rio de Janeiro',     lat: -22.9068, lon: -43.1729, region: 'Rio de Janeiro' },
   saopaulo: { name: 'São Paulo',          lat: -23.5505, lon: -46.6333, region: 'São Paulo' },
+  caldas:   { name: 'Caldas Novas',       lat: -17.7441, lon: -48.6252, region: 'Goiás' },
+  brasilia: { name: 'Brasília',           lat: -15.7939, lon: -47.8828, region: 'Distrito Federal' },
   ubatuba:  { name: 'Ubatuba',            lat: -23.4336, lon: -45.0838, region: 'São Paulo' },
 };
 
@@ -14,14 +16,17 @@ export const ROUTE = [
   ['morro', 'plane', 0.03],
   ['salvador', 'boat', -0.05],
   ['goiania', 'plane', 0.03],
-  ['rio', 'plane', 0.03],
-  ['goiania', 'plane', 0.03],
+  ['rio', 'car', 0.03],
+  ['goiania', 'car', 0.03],
+  ['caldas', 'car', 0.04],
+  ['brasilia', 'car', 0.04],
+  ['goiania', 'car', 0.04],
   ['saopaulo', 'plane', 0.03],
   ['goiania', 'plane', 0.03],
   ['saopaulo', 'plane', 0.075],
   ['goiania', 'plane', 0.075],
-  ['ubatuba', 'plane', 0.03],
-  ['goiania', 'plane', 0.03],
+  ['ubatuba', 'car', 0.03],
+  ['goiania', 'car', 0.03],
 ];
 
 // ---- Timing, locked to the beat of the music (99.4 bpm) ----------------------------------

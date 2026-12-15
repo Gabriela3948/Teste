@@ -21,6 +21,7 @@ const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '<i></
 const FLAG = `<svg class="flag" viewBox="0 0 38 27"><rect width="38" height="27" fill="#1a9b3c"/><path d="M19 3.2 34.5 13.5 19 23.8 3.5 13.5z" fill="#ffd400"/><circle cx="19" cy="13.5" r="6.1" fill="#1b3fa0"/><path d="M13.2 12.2c4-.9 8.300 0 11.700 2.600" stroke="#fff" stroke-width="1.1" fill="none"/></svg>`;
 const VEHICLES = {
   plane: `<svg viewBox="-50 -50 100 100"><path fill="#fff" d="M0-46c4 0 6 6 6 13v15l38 23v9L6 3v22l11 9v7L0 36l-17 5v-7l11-9V3l-38 11V5l38-23v-15c0-7 2-13 6-13z"/></svg>`,
+  car: `<svg viewBox="-50 -50 100 100"><rect x="-19" y="-38" width="38" height="76" rx="13" fill="#d8322c"/><rect x="-23" y="-24" width="5" height="14" rx="2" fill="#222"/><rect x="18" y="-24" width="5" height="14" rx="2" fill="#222"/><rect x="-23" y="14" width="5" height="14" rx="2" fill="#222"/><rect x="18" y="14" width="5" height="14" rx="2" fill="#222"/><path d="M-14-14h28l-3 12h-22z" fill="#2a3340"/><rect x="-12" y="0" width="24" height="20" rx="4" fill="#8a5a3a"/><path d="M-12-33h9M3-33h9" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/></svg>`,
   boat: `<svg viewBox="-50 -50 100 100"><path fill="#f4f6f8" d="M0-44c12 12 17 28 17 46v30c0 6-5 10-17 10s-17-4-17-10V2c0-18 5-34 17-46z"/><path fill="#b9773f" d="M0-30c8 10 11 21 11 33v24H-11V3c0-12 3-23 11-33z"/><rect x="-8" y="2" width="16" height="17" rx="3" fill="#fff"/><path d="M-24 38q24 16 48 0" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/></svg>`,
 };
 
@@ -36,6 +37,14 @@ const T_OUT = INTRO + legs.length * LEG;
 export const DURATION = T_OUT + OUTRO;
 const TOTAL_KM = legs.reduce((s, l) => s + l.km, 0);
 
+// LineMaterial draws garbage for segments entirely behind the camera (close-ups): drop those.
+function lineMat(opts) {
+  const m = new LineMaterial(opts); m.resolution.set(W, H);
+  const i = m.vertexShader.lastIndexOf('}');
+  m.vertexShader = m.vertexShader.slice(0, i) + '\n if (start.z > 0.0 && end.z > 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n}';
+  return m;
+}
+
 // ---------- three.js scene ----------
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0x111111);
@@ -47,7 +56,7 @@ const load = (url) => new Promise((res, rej) => loader.load(url, (t) => {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter; res(t); }, undefined, rej));
 
-const PATCHES = { brasil: [-58, -32, -30, -6], bahia: [-39.9, -37.9, -14.1, -12.3] };
+const PATCHES = { brasil: [-58, -32, -30, -6], bahia: [-39.9, -37.9, -14.1, -12.3], goias: [-50.4, -47.0, -18.5, -15.0] };
 const patchGLSL = (n) => `
   { vec2 p = (ll - u${n}Box.xz) / (u${n}Box.yw - u${n}Box.xz);
     vec2 e = min(p, 1.0 - p);
@@ -55,19 +64,20 @@ const patchGLSL = (n) => `
     if (a > 0.0) col = mix(col, texture2D(u${n}, p).rgb, a); }`;
 
 async function buildGlobe() {
-  const [world, brasil, bahia] = await Promise.all(['world', 'brasil', 'bahia'].map((n) => load(`./assets/${n}.jpg`)));
+  const [world, brasil, bahia, goias] = await Promise.all(['world', 'brasil', 'bahia', 'goias'].map((n) => load(`./assets/${n}.jpg`)));
   const box = (b) => new THREE.Vector4(b[0], b[1], b[2], b[3]);
   const mat = new THREE.ShaderMaterial({
     uniforms: { uWorld: { value: world }, uA: { value: brasil }, uB: { value: bahia },
-      uABox: { value: box(PATCHES.brasil) }, uBBox: { value: box(PATCHES.bahia) } },
+      uC: { value: goias },
+      uABox: { value: box(PATCHES.brasil) }, uBBox: { value: box(PATCHES.bahia) }, uCBox: { value: box(PATCHES.goias) } },
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal);
         vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D uWorld, uA, uB; uniform vec4 uABox, uBBox; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform sampler2D uWorld, uA, uB, uC; uniform vec4 uABox, uBBox, uCBox; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){
         vec3 col = texture2D(uWorld, vUv).rgb;
         vec2 ll = vec2((vUv.x - 0.5) * 360.0, (vUv.y - 0.5) * 180.0);
-        ${patchGLSL('A')} ${patchGLSL('B')}
+        ${patchGLSL('A')} ${patchGLSL('B')} ${patchGLSL('C')}
         float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
         col = mix(col, vec3(0.30, 0.58, 1.0), pow(f, 3.0) * 0.55);   // atmosphere haze towards the limb
         col *= 1.0 - pow(f, 7.0) * 0.6;
@@ -89,8 +99,7 @@ async function buildRegions() {
   for (const [name, polys] of Object.entries(data)) {
     const group = new THREE.Group();
     const fillMat = new THREE.MeshBasicMaterial({ color: 0xa9c9e6, transparent: true, opacity: 0, depthTest: false, side: THREE.DoubleSide });
-    const lineMat = new LineMaterial({ color: 0x3f9bff, linewidth: 4, transparent: true, opacity: 0, depthTest: false });
-    lineMat.resolution.set(W, H);
+    const borderMat = lineMat({ color: 0x3f9bff, linewidth: 4, transparent: true, opacity: 0, depthTest: false });
     for (const poly of [polys.reduce((a, b) => (b.length > a.length ? b : a))]) {   // mainland only
       const shape = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y)));
       const g = new THREE.ShapeGeometry(shape);
@@ -98,10 +107,10 @@ async function buildRegions() {
       for (let k = 0; k < pos.count; k++) { const p = v3(pos.getX(k), pos.getY(k), 1.0008); pos.setXYZ(k, p.x, p.y, p.z); }
       const fill = new THREE.Mesh(g, fillMat); fill.renderOrder = 1; group.add(fill);
       const lg = new LineGeometry(); lg.setPositions(poly.concat([poly[0]]).flatMap(([x, y]) => v3(x, y, 1.001).toArray()));
-      const line = new Line2(lg, lineMat); line.renderOrder = 2; group.add(line);
+      const line = new Line2(lg, borderMat); line.renderOrder = 2; group.add(line);
     }
     scene.add(group);
-    regions[name] = { group, fillMat, lineMat };
+    regions[name] = { group, fillMat, lineMat: borderMat };
   }
 }
 
@@ -119,7 +128,7 @@ function buildRoutes() {
     leg.lines = [[BLUE_DARK, 11, 0.6, 1.0013], [BLUE, 6.5, 1, 1.0016]].map(([color, linewidth, opacity, r], n) => {
       const pts = []; for (let k = 0; k <= SEG; k++) pts.push(...leg.point(k / SEG, r).toArray());
       const g = new LineGeometry(); g.setPositions(pts);
-      const m = new LineMaterial({ color, linewidth, transparent: true, opacity, depthWrite: false }); m.resolution.set(W, H);
+      const m = lineMat({ color, linewidth, transparent: true, opacity, depthWrite: false });
       const l = new Line2(g, m); l.renderOrder = 3 + n; l.visible = false; scene.add(l); return l;
     });
   }
@@ -142,7 +151,7 @@ function buildUI() {
 const keys = [];
 function buildCamera() {
   const g = CITIES[ROUTE[0][0]];
-  const dFor = (km) => clamp(km / EARTH_KM * 1.25, 0.03, 0.3);
+  const dFor = (km) => clamp(km / EARTH_KM * 1.25, 0.038, 0.3);
   keys.push({ t: 0, lon: g.lon + 3, lat: g.lat + 6, d: 1.5, pitch: 4, head: 0, off: 0 });
   keys.push({ t: INTRO * 0.98, lon: g.lon, lat: g.lat, d: dFor(legs[0].km) * 0.62, pitch: 45, head: -4, off: 0 });
   legs.forEach((leg, i) => {
@@ -257,7 +266,7 @@ function frame(t) {
     const a = project(cur.point(fly)), b = project(cur.point(Math.min(fly + 0.01, 1))), b0 = project(cur.point(Math.max(fly - 0.01, 0)));
     const angle = Math.atan2(b.x - b0.x, -(b.y - b0.y)) / DEG;
     const lift = Math.sin(Math.PI * raw);
-    const size = cur.vehicle === 'plane' ? 0.7 + 0.6 * lift : 0.8 + 0.12 * lift;
+    const size = cur.vehicle === 'plane' ? 0.7 + 0.6 * lift : (cur.vehicle === 'car' ? 1.0 : 0.8) + 0.15 * lift;
     if (veh.dataset.kind !== cur.vehicle) { veh.innerHTML = VEHICLES[cur.vehicle]; veh.dataset.kind = cur.vehicle; }
     veh.style.transform = `translate(${a.x.toFixed(2)}px,${a.y.toFixed(2)}px) rotate(${angle.toFixed(2)}deg) scale(${size.toFixed(3)})`;
     veh.style.opacity = Math.min(ramp(raw, 0, 0.08), 1 - ramp(t, cur.arr, cur.arr + 0.12));

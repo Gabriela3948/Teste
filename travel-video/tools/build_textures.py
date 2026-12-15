@@ -6,7 +6,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from fetch_tiles import AREAS, tile_range
 BASE = os.path.join(os.path.dirname(__file__), '..')
-OUT = {'world': 8192, 'brasil': 8192, 'bahia': 4096}  # output width in px
+OUT = {'world': 8192, 'brasil': 8192, 'bahia': 4096, 'goias': 4096}  # output width in px
 
 def mosaic(kind, name):
     z, *bbox = AREAS[name]
@@ -57,7 +57,7 @@ def build(name):
     # hill-shade, light from the north-west, strongly exaggerated like the reference
     es = blur(elev, 1.2)
     gy, gx = np.gradient(es)
-    exag = {'world': 28, 'brasil': 9, 'bahia': 5}[name]
+    exag = {'world': 28, 'brasil': 9, 'bahia': 5, 'goias': 5}[name]
     gx = gx / (mpp * np.cos(np.radians(lat))) * exag; gy = gy / mpp * exag
     nrm = np.sqrt(gx * gx + gy * gy + 1)
     shade = (-gx * -0.55 + -gy * -0.55 + 0.63) / nrm / 0.63   # 1.0 on flat ground
@@ -93,18 +93,18 @@ def build(name):
 def states():
     if not os.path.exists(f'{BASE}/assets/states.geojson'): return   # Natural Earth admin-1 (10m) geojson; states.json is already built
     gj = json.load(open(f'{BASE}/assets/states.geojson'))
-    want = {'BR-GO': 'Goiás', 'BR-BA': 'Bahia', 'BR-RJ': 'Rio de Janeiro', 'BR-SP': 'São Paulo'}
+    want = {'BR-GO': 'Goiás', 'BR-BA': 'Bahia', 'BR-RJ': 'Rio de Janeiro', 'BR-SP': 'São Paulo', 'BR-DF': 'Distrito Federal'}
     out = {}
     for f in gj['features']:
         code = f['properties'].get('iso_3166_2')
         if code in want:
             g = f['geometry']
             polys = g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]
-            polys = [[[round(x, 3), round(y, 3)] for x, y in p[0]] for p in polys if len(p[0]) > 30]
+            polys = [[[round(x, 3), round(y, 3)] for x, y in p[0]] for p in polys if len(p[0]) > 8]
             out[want[code]] = polys
     json.dump(out, open(f'{BASE}/assets/states.json', 'w'))
     print({k: [len(p) for p in v] for k, v in out.items()})
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['world', 'brasil', 'bahia']: build(n)
+    for n in sys.argv[1:] or ['world', 'brasil', 'bahia', 'goias']: build(n)
     states()
