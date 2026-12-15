@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Travel video</title>
+<style>
+  html, body { margin: 0; background: #111; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #111;
+           font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #fff; }
+  canvas { position: absolute; inset: 0; }
+  #ui { position: absolute; inset: 0; pointer-events: none; }
+  .city { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+  .city .pill { position: absolute; transform: translate(-50%, -100%); top: -20px; white-space: nowrap;
+    display: flex; align-items: center; gap: 11px; padding: 7px 14px 8px 12px; border-radius: 12px;
+    background: rgba(46, 56, 66, .58); font-weight: 700; font-size: 41px; letter-spacing: -.2px;
+    text-shadow: 0 1px 5px rgba(0,0,0,.55); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .flag { width: 46px; height: 33px; border-radius: 4px; display: block; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .city .dot { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.28), 0 1px 5px rgba(0,0,0,.6); }
+  .city .ring { position: absolute; border: 3.5px solid #fff; border-radius: 50%; transform: translate(-50%,-50%);
+    box-shadow: 0 0 6px rgba(0,0,0,.35); }
+  #vehicle { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  #vehicle svg { position: absolute; left: -45px; top: -45px; width: 90px; height: 90px; overflow: visible;
+    filter: drop-shadow(0 7px 7px rgba(0,0,0,.45)); }
+  #legkm { position: absolute; left: 0; right: 0; top: 63.2%; text-align: center; font-weight: 600; font-size: 34px;
+    text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  #legkm small { font-size: 16px; font-weight: 500; margin-left: 7px; opacity: .85; }
+  #region { position: absolute; left: 0; right: 0; top: 89.4%; display: flex; justify-content: center; }
+  #region .in { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 54px; letter-spacing: -.3px;
+    text-shadow: 0 2px 9px rgba(0,0,0,.6); white-space: nowrap; padding: 6px 10px; }
+  #region .flag { width: 54px; height: 38px; }
+  #total { position: absolute; left: 0; right: 0; top: 75.6%; text-align: center;
+    font-family: 'DejaVu Sans Mono', Menlo, monospace; font-size: 54px; letter-spacing: -1px; }
+  #total small { display: block; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; margin-top: 8px; }
+  #total i, #legkm i { display: inline-block; width: .3em; }
+</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="ui">
+    <div id="cities"></div>
+    <div id="vehicle"></div>
+    <div id="legkm"></div>
+    <div id="region"><div class="in"></div></div>
+    <div id="total"></div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
