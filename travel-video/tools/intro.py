@@ -6,8 +6,8 @@ BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BEAT = 0.60372
 INTRO = 6 * BEAT                 # length of the filmed intro, in beats of the music
 CLIP_START = 0.25                # where to start inside intro/clip.mp4
-LINES = [('Olha até onde a Global', 'ExtraBold', 74), ('chegou em 2026 pra fazer', 'ExtraBold', 74), ('cada evento acontecer', 'ExtraBold', 74)]
-TEXT_Y = 300                     # top of the caption block (1080x1920 frame)
+LINES = [('Olha até onde a Global', 'ExtraBold', 62), ('chegou em 2026 pra fazer', 'ExtraBold', 62), ('cada evento acontecer', 'ExtraBold', 62)]
+TEXT_Y = 1190                    # top of the caption block (1080x1920 frame)
 XFADE = 0.2
 
 def caption(path):
@@ -20,7 +20,7 @@ def caption(path):
         x = (1080 - w) / 2
         ImageDraw.Draw(sh).text((x, y + 3), text, font=font, fill=(0, 0, 0, 215))
         ImageDraw.Draw(im).text((x, y), text, font=font, fill=(255, 255, 255, 255))
-        y += int(size * 1.38)
+        y += int(size * 1.14)
     sh = sh.filter(ImageFilter.GaussianBlur(7))
     Image.alpha_composite(Image.alpha_composite(sh, sh), im).save(path)
 
