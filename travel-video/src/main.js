@@ -29,11 +29,12 @@ const VEHICLES = {
 const legs = [];
 for (let i = 1; i < ROUTE.length; i++) {
   const from = CITIES[ROUTE[i - 1][0]], to = CITIES[ROUTE[i][0]];
-  const t0 = INTRO + (i - 1) * LEG;
+  const beats = ROUTE[i][3] || LEG / BEAT;
+  const t0 = legs.length ? legs[legs.length - 1].end : INTRO;
   legs.push({ i: i - 1, from, to, fromKey: ROUTE[i - 1][0], toKey: ROUTE[i][0], vehicle: ROUTE[i][1], bend: ROUTE[i][2],
-    t0, dep: t0 + 0.45 * BEAT, arr: t0 + 3 * BEAT, end: t0 + LEG, km: kmBetween(from, to) });
+    t0, dep: t0 + 0.45 * BEAT, arr: t0 + (beats - 1) * BEAT, end: t0 + beats * BEAT, km: kmBetween(from, to) });
 }
-const T_OUT = INTRO + legs.length * LEG;
+const T_OUT = legs[legs.length - 1].end;
 export const DURATION = T_OUT + OUTRO;
 const TOTAL_KM = legs.reduce((s, l) => s + l.km, 0);
 
