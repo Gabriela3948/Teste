@@ -13,28 +13,28 @@ export const CITIES = {
 // [city, vehicle used to get there, sideways bend of the line (so repeated routes don't overlap)]
 export const ROUTE = [
   ['goiania'],
-  ['salvador', 'car', 0.03],
-  ['morro', 'boat', 0.1, 3],      // 4th value: length of the hop in beats (default 4)
+  ['salvador', 'car', 0.03, 4],   // 4th value: length of the hop in beats of the music
+  ['morro', 'boat', 0.1, 3],
   ['salvador', 'boat', -0.04, 3],
-  ['goiania', 'car', 0.03],
-  ['saopaulo', 'plane', 0.03],
-  ['goiania', 'plane', 0.03],
-  ['rio', 'car', 0.03],
-  ['goiania', 'car', 0.03],
-  ['caldas', 'car', 0.04],
-  ['brasilia', 'car', 0.04],
-  ['goiania', 'car', 0.04],
-  ['saopaulo', 'plane', 0.075],
-  ['goiania', 'plane', 0.075],
-  ['saopaulo', 'plane', 0.12],
-  ['goiania', 'plane', 0.12],
-  ['ubatuba', 'car', 0.03],
-  ['goiania', 'car', 0.03],
+  ['goiania', 'car', 0.03, 3],
+  ['saopaulo', 'plane', 0.03, 4],
+  ['goiania', 'plane', 0.03, 3],
+  ['rio', 'car', 0.03, 4],
+  ['goiania', 'car', 0.03, 3],
+  ['caldas', 'car', 0.04, 4],
+  ['brasilia', 'car', 0.04, 4],
+  ['goiania', 'car', 0.04, 3],
+  ['saopaulo', 'plane', 0.075, 4],
+  ['goiania', 'plane', 0.075, 3],
+  ['saopaulo', 'plane', 0.12, 4],
+  ['goiania', 'plane', 0.12, 3],
+  ['ubatuba', 'car', 0.03, 4],
+  ['goiania', 'car', 0.03, 3],
 ];
 
 // ---- Timing, locked to the beat of the music (99.4 bpm) ----------------------------------
 export const BEAT = 0.60372;
 export const INTRO = 2 * BEAT;      // zoom from space into the first city
 export const LEG = 4 * BEAT;        // one hop: take-off, flight, arrival, short hold
-export const OUTRO = 4.37;          // pull back to the small globe + total km
+export const OUTRO = 5.6;           // pull back to the small globe + total km
 export const FPS = 30;
