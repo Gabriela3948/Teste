@@ -65,7 +65,7 @@ const load = (url) => new Promise((res, rej) => loader.load(url, (t) => {
   t.minFilter = THREE.LinearMipmapLinearFilter; res(t); }, undefined, rej));
 
 // higher-resolution texture patches laid over the world map, coarse to fine: [name, lon0, lon1, lat0, lat1]
-const PATCHES = [['brasil', -58, -32, -30, -6], ['china', 100, 126, 12, 34], ['centro', -53.6, -45.9, -19.6, -13.4],
+const PATCHES = [['brasil', -58, -32, -30, -6], ['china', 100, 126, 12, 34], ['norte', -56, -40, -8, 2], ['sul', -59, -45, -35, -27], ['centro', -53.6, -45.9, -19.6, -13.4],
   ['bahia', -39.9, -37.9, -14.1, -12.3], ['goias', -50.4, -47.0, -18.5, -15.0]];
 const patchGLSL = (n) => `
   { vec2 p = (ll - uBox${n}.xz) / (uBox${n}.yw - uBox${n}.xz);

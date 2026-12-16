@@ -6,7 +6,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from fetch_tiles import AREAS, tile_range
 BASE = os.path.join(os.path.dirname(__file__), '..')
-OUT = {'world': 8192, 'brasil': 8192, 'bahia': 4096, 'goias': 4096, 'centro': 5632, 'china': 4096}  # output width in px
+OUT = {'world': 8192, 'brasil': 8192, 'bahia': 4096, 'goias': 4096, 'centro': 5632, 'china': 4096, 'norte': 5120, 'sul': 4608}  # output width in px
 
 def mosaic(kind, name):
     z, *bbox = AREAS[name]
@@ -57,7 +57,7 @@ def build(name):
     # hill-shade, light from the north-west, strongly exaggerated like the reference
     es = blur(elev, 1.2)
     gy, gx = np.gradient(es)
-    exag = {'world': 28, 'brasil': 9, 'bahia': 5, 'goias': 5, 'centro': 6, 'china': 14}[name]
+    exag = {'world': 28, 'brasil': 9, 'bahia': 5, 'goias': 5, 'centro': 6, 'china': 14, 'norte': 9, 'sul': 9}[name]
     gx = gx / (mpp * np.cos(np.radians(lat))) * exag; gy = gy / mpp * exag
     nrm = np.sqrt(gx * gx + gy * gy + 1)
     shade = (-gx * -0.55 + -gy * -0.55 + 0.63) / nrm / 0.63   # 1.0 on flat ground
@@ -94,7 +94,7 @@ def states():
     if not os.path.exists(f'{BASE}/assets/states.geojson'): return   # Natural Earth admin-1 (10m) geojson; states.json is already built
     gj = json.load(open(f'{BASE}/assets/states.geojson'))
     want = {'BR-GO': 'Goiás', 'BR-BA': 'Bahia', 'BR-RJ': 'Rio de Janeiro', 'BR-SP': 'São Paulo', 'BR-DF': 'Distrito Federal', 'BR-MG': 'Minas Gerais', 'BR-MS': 'Mato Grosso do Sul',
-            'BR-MT': 'Mato Grosso', 'BR-AL': 'Alagoas', 'CN-GD': 'China'}
+            'BR-MT': 'Mato Grosso', 'BR-AL': 'Alagoas', 'CN-GD': 'China', 'BR-PA': 'Pará', 'BR-RS': 'Rio Grande do Sul'}
     out = {}
     for f in gj['features']:
         code = f['properties'].get('iso_3166_2')
@@ -107,5 +107,5 @@ def states():
     print({k: [len(p) for p in v] for k, v in out.items()})
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['world', 'brasil', 'bahia', 'goias', 'centro', 'china']: build(n)
+    for n in sys.argv[1:] or ['world', 'brasil', 'bahia', 'goias', 'centro', 'china', 'norte', 'sul']: build(n)
     states()

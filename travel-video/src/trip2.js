@@ -19,18 +19,20 @@ export const CITIES = {
   campogrande:{ name: 'Campo Grande',        lat: -20.4697, lon: -54.6201, region: 'Mato Grosso do Sul' },
   rio:        { name: 'Rio de Janeiro',      lat: -22.9068, lon: -43.1729, region: 'Rio de Janeiro' },
   paranaiba:  { name: 'Rio Paranaíba',       lat: -19.1861, lon: -46.2456, region: 'Minas Gerais' },
+  belem:      { name: 'Belém',               lat: -1.4558,  lon: -48.4902, region: 'Pará' },
+  portoalegre:{ name: 'Porto Alegre',        lat: -30.0346, lon: -51.2177, region: 'Rio Grande do Sul' },
   barra:      { name: 'Barra do Garças',     lat: -15.8900, lon: -52.2567, region: 'Mato Grosso' },
 };
 
 // Every destination is one round trip from Goiânia. Order: the farthest / biggest first, small towns last.
-const STOPS = ['guangzhou', 'saopaulo', 'rio', 'brasilia', 'maceio', 'campogrande', 'betim', 'dourados', 'prudente', 'uberaba',
+const STOPS = ['guangzhou', 'saopaulo', 'rio', 'brasilia', 'portoalegre', 'belem', 'maceio', 'campogrande', 'betim', 'dourados', 'prudente', 'uberaba',
   'barra', 'mineiros', 'rioverde', 'paranaiba', 'uruacu', 'aruana', 'anapolis', 'pirenopolis', 'nazario'];
 
 // Vehicle: car up to 450 km in a straight line, plane beyond that. Override here if needed.
 const VEHICLE = {};
 // The video speeds up as it goes. Beats of the music per hop: [out, back]; anything not listed is [1, 1].
-const BEATS = { guangzhou: [3, 3], saopaulo: [2, 2], rio: [2, 2], brasilia: [2, 2], maceio: [2, 2],
-  campogrande: [2, 1], betim: [2, 1], dourados: [2, 1], prudente: [2, 1], uberaba: [2, 1] };
+const BEATS = { guangzhou: [3, 3], saopaulo: [2, 2], rio: [2, 2], brasilia: [2, 2],
+  portoalegre: [2, 1], belem: [2, 1], maceio: [2, 1] };
 
 const rad = Math.PI / 180;
 const km = (a, b) => 6371 * Math.acos(Math.sin(a.lat * rad) * Math.sin(b.lat * rad) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos((a.lon - b.lon) * rad));
