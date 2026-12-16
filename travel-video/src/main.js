@@ -162,7 +162,7 @@ function buildCamera() {
   const g = CITIES[ROUTE[0][0]];
   const dFor = (km) => clamp(km / EARTH_KM * 1.25, 0.038, 2.8);
   keys.push({ t: 0, lon: g.lon + 3, lat: g.lat + 6, d: 1.5, pitch: 4, head: 0, off: 0 });
-  keys.push({ t: INTRO * 0.98, lon: g.lon, lat: g.lat, d: dFor(legs[0].km) * 0.62, pitch: 45, head: -4, off: 0 });
+  keys.push({ t: INTRO * 0.98, lon: g.lon, lat: g.lat, d: Math.min(dFor(legs[0].km) * 0.62, 0.2), pitch: 45, head: -4, off: 0 });
   legs.forEach((leg, i) => {
     const d = dFor(leg.km), sgn = i % 2 ? 1 : -1;
     const mid = leg.point(0.5).normalize();

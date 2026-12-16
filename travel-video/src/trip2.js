@@ -22,33 +22,28 @@ export const CITIES = {
   barra:      { name: 'Barra do Garças',     lat: -15.8900, lon: -52.2567, region: 'Mato Grosso' },
 };
 
-// Every destination is a round trip from Goiânia, in this order.
-const STOPS = ['pirenopolis', 'brasilia', 'saopaulo', 'betim', 'pirenopolis', 'guangzhou', 'brasilia', 'brasilia', 'uruacu',
-  'dourados', 'aruana', 'mineiros', 'brasilia', 'prudente', 'brasilia', 'brasilia', 'brasilia', 'anapolis', 'uberaba',
-  'brasilia', 'pirenopolis', 'rioverde', 'maceio', 'anapolis', 'nazario', 'campogrande', 'rio', 'paranaiba', 'barra'];
+// Every destination is one round trip from Goiânia. Order: the farthest / biggest first, small towns last.
+const STOPS = ['guangzhou', 'saopaulo', 'rio', 'brasilia', 'maceio', 'campogrande', 'betim', 'dourados', 'prudente', 'uberaba',
+  'barra', 'mineiros', 'rioverde', 'paranaiba', 'uruacu', 'aruana', 'anapolis', 'pirenopolis', 'nazario'];
 
 // Vehicle: car up to 450 km in a straight line, plane beyond that. Override here if needed.
 const VEHICLE = {};
-// Every hop lasts 3 beats of the music (a bit faster than the first video); China gets 4 each way: [beats out, beats back]
-const LONGER = { guangzhou: [4, 4] };
-const MAX_VISITS = 2;   // a city repeated more often than this in STOPS is only shown this many times
+// The video speeds up as it goes. Beats of the music per hop: [out, back]; anything not listed is [1, 1].
+const BEATS = { guangzhou: [3, 3], saopaulo: [2, 2], rio: [2, 2], brasilia: [2, 2], maceio: [2, 2],
+  campogrande: [2, 1], betim: [2, 1], dourados: [2, 1], prudente: [2, 1], uberaba: [2, 1] };
 
 const rad = Math.PI / 180;
 const km = (a, b) => 6371 * Math.acos(Math.sin(a.lat * rad) * Math.sin(b.lat * rad) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos((a.lon - b.lon) * rad));
-const seen = {};
 export const ROUTE = [['goiania']];
 STOPS.forEach((key) => {
-  if ((seen[key] || 0) >= MAX_VISITS) return;
-  const n = seen[key] = (seen[key] || 0) + 1;                 // repeated routes fan out so the lines don't overlap
-  const bend = 0.03 + 0.022 * (n - 1);
   const vehicle = VEHICLE[key] || (km(CITIES.goiania, CITIES[key]) <= 450 ? 'car' : 'plane');
-  const [out, back] = LONGER[key] || [3, 3];
-  ROUTE.push([key, vehicle, bend, out], ['goiania', vehicle, bend, back]);
+  const [out, back] = BEATS[key] || [1, 1];
+  ROUTE.push([key, vehicle, 0.03, out], ['goiania', vehicle, 0.03, back]);
 });
 
 // ---- Timing, locked to the beat of the music (99.4 bpm) ----------------------------------
 export const BEAT = 0.60372;
 export const INTRO = 2 * BEAT;
 export const LEG = 4 * BEAT;        // default hop length (every hop above sets its own)
-export const OUTRO = 5.6;
+export const OUTRO = 4.4;
 export const FPS = 30;

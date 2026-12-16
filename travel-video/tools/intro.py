@@ -6,7 +6,7 @@ BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BEAT = 0.60372
 INTRO = 6 * BEAT                 # length of the filmed intro, in beats of the music
 CLIP_START = 0.25                # where to start inside intro/clip.mp4
-LINES = [('Olha até onde a Global', 'ExtraBold', 62), ('chegou em 2026 pra fazer', 'ExtraBold', 62), ('cada evento acontecer', 'ExtraBold', 62)]
+LINES = [('Olha só aonde a Global foi', 'ExtraBold', 62), ('pra realizar os seus eventos', 'ExtraBold', 62)]
 TEXT_Y = 1190                    # top of the caption block (1080x1920 frame)
 XFADE = 0.2
 
